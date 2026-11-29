@@ -8,7 +8,7 @@
 <meta name="theme-color" content="#d0e6a3">
 <link rel="preload" href="assets/img/living.webp" as="image">
 <link rel="stylesheet" href="assets/fonts/fonts.css">
-<link rel="stylesheet" href="assets/css/style.css?v=16">
+<link rel="stylesheet" href="assets/css/style.css?v=17">
 </head>
 <body>
 <div class="viewport" id="viewport">
@@ -136,7 +136,6 @@
               </div>
             </div>
             <div class="slide s-bg2" data-slide="bg2">
-              <div class="aura" aria-hidden="true"><span class="blob b1"></span><span class="blob b2"></span><span class="blob b3"></span><span class="blob b4"></span></div>
               <img class="glow" src="assets/img/glow.svg" width="1349" height="1349" alt="">
               <div class="calm-woman"><img src="assets/img/calm-woman.webp" alt="풀밭에 앉아 웃고 있는 사람 일러스트" data-i18n-alt="altWoman"></div>
               <img class="ring ring-1" src="assets/img/ring-3000.webp" width="3000" height="3000" alt="">
@@ -281,13 +280,50 @@
       <!-- 4 시나리오 -->
       <button class="tab" type="button" data-sec="4"><span class="num">4</span><span class="label" data-i18n="t4">시나리오</span></button>
       <section class="panel" data-sec="4" aria-label="시나리오" data-i18n-aria="s4">
-        <div class="panel-inner"><div class="track"><div class="slide placeholder"><p data-i18n="ph4">시나리오 · 디자인 준비 중</p></div></div></div>
+        <div class="panel-inner"><div class="track">
+            <!-- 시나리오-1: 6가지 순간 영상 캐러셀
+                 영상은 assets/video/scenario-1.mp4 ~ scenario-6.mp4 로 넣으면 자동으로 나옵니다 -->
+            <div class="slide s-scen" data-slide="scen">
+              <h2 class="sc-title" data-i18n="scT">우리의 6가지 순간들</h2>
+              <p class="sc-sub" data-i18n="scS">워크숍과 리서치를 바탕으로 6가지의 시나리오를 선정하고, <br>각 순간에 적합한 물러남 인터랙션을 설계했습니다.</p>
+              <div class="sc-wrap">
+                <div class="sc-stage">
+                  <div class="sc-card" data-i="0"><video class="sc-video" data-src="assets/video/scenario-1.mp4" muted playsinline preload="none"></video></div>
+                  <div class="sc-card" data-i="1"><video class="sc-video" data-src="assets/video/scenario-2.mp4" muted playsinline preload="none"></video></div>
+                  <div class="sc-card" data-i="2"><video class="sc-video" data-src="assets/video/scenario-3.mp4" muted playsinline preload="none"></video></div>
+                  <div class="sc-card" data-i="3"><video class="sc-video" data-src="assets/video/scenario-4.mp4" muted playsinline preload="none"></video></div>
+                  <div class="sc-card" data-i="4"><video class="sc-video" data-src="assets/video/scenario-5.mp4" muted playsinline preload="none"></video></div>
+                  <div class="sc-card" data-i="5"><video class="sc-video" data-src="assets/video/scenario-6.mp4" muted playsinline preload="none"></video></div>
+                  <div class="sc-cap" data-i="0"><p class="sc-l1" data-i18n="sc1a">소중한 존재와</p><p class="sc-l2" data-i18n="sc1b">함께하는 순간</p></div>
+                  <div class="sc-cap" data-i="1"><p class="sc-l1" data-i18n="sc2a">직접 만든 음식을</p><p class="sc-l2" data-i18n="sc2b">즐기는 순간</p></div>
+                  <div class="sc-cap" data-i="2"><p class="sc-l1" data-i18n="sc3a">친구의 모습을</p><p class="sc-l2" data-i18n="sc3b">담는 순간</p></div>
+                  <div class="sc-cap" data-i="3"><p class="sc-l1" data-i18n="sc4a">설레는 마음으로</p><p class="sc-l2" data-i18n="sc4b">택배를 받아 든 순간</p></div>
+                  <div class="sc-cap" data-i="4"><p class="sc-l1" data-i18n="sc5a">기다렸던 친구와</p><p class="sc-l2" data-i18n="sc5b">인사를 나누는 순간</p></div>
+                  <div class="sc-cap" data-i="5"><p class="sc-l1" data-i18n="sc6a">빗소리에 고개를 들어</p><p class="sc-l2" data-i18n="sc6b">풍경에 빠지는 순간</p></div>
+                </div>
+              </div>
+            </div>
+        </div></div>
       </section>
 
       <!-- 5 가치 -->
       <button class="tab" type="button" data-sec="5"><span class="num">5</span><span class="label" data-i18n="t5">가치</span></button>
       <section class="panel" data-sec="5" aria-label="가치" data-i18n-aria="s5">
-        <div class="panel-inner"><div class="track"><div class="slide placeholder"><p data-i18n="ph5">가치 · 디자인 준비 중</p></div></div></div>
+        <div class="panel-inner"><div class="track">
+            <!-- 가치-1 -->
+            <div class="slide s-value" data-slide="value">
+              <div class="v-photo"><img src="assets/img/value-sky.webp" alt="햇살 아래 눈을 감고 바람을 느끼는 사람" data-i18n-alt="altValue"></div>
+              <div class="v-shade" aria-hidden="true"></div>
+              <button class="v-home" type="button" data-action="home">
+                <svg width="39" height="35" viewBox="0 0 39 35" fill="none" aria-hidden="true"><path d="M11.2083 2L2 10.9611L11.2083 19.9221" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" stroke="white"/><path d="M3.09375 11.1615H25.7061C28.5618 11.1615 31.3007 12.2944 33.32 14.311C35.3394 16.3277 36.4738 19.0628 36.4738 21.9147C36.4738 24.7667 35.3394 27.5018 33.32 29.5184C31.3007 31.5351 28.5618 32.668 25.7061 32.668H12.5355" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" stroke="white"/></svg>
+                <span data-i18n="home">처음으로</span>
+              </button>
+              <div class="v-text">
+                <h2 class="v-title" data-i18n="vT">AI와 함께하는 일상이 당연해져도,<br>순간의 주인은 사람이어야 합니다.</h2>
+                <p class="v-body" data-i18n="vB">그냥 꺼지는 대신 접히고, 흐려지고, 스며들며 자리를 비켜주는 AI.<br>way to go는 상황에 적합하게 물러나는 방식을 설계해 사람의 순간을 지키는 인터랙션 프로젝트입니다.<br>이 움직임은 AR 글래스에서 시작해, AI가 존재하는 모든 기기로 확장될 수 있습니다.</p>
+              </div>
+            </div>
+        </div></div>
       </section>
 
     </div>
@@ -295,7 +331,7 @@
 </div>
 <p class="rotate-hint" aria-hidden="true" data-i18n="rotate">휴대폰을 가로로 돌리면 더 크게 볼 수 있어요</p>
 <script src="assets/js/gsap.min.js"></script>
-<script src="assets/js/i18n.js?v=12"></script>
-<script src="assets/js/main.js?v=16"></script>
+<script src="assets/js/i18n.js?v=13"></script>
+<script src="assets/js/main.js?v=17"></script>
 </body>
 </html>
