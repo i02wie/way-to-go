@@ -240,7 +240,7 @@ img { display: block; max-width: none; }
 .p2-cap { z-index: 3; white-space: nowrap; }
 .cap-rel { left: 812px; top: 935px; }
 .cap-sense { left: 1643px; top: 573px; }
-.cap-k { font: 600 30px/1.4 var(--f-pre); letter-spacing: -1.2px; color: var(--grey-dark); }
+.cap-k { font: 600 30px/1.4 var(--f-pre); letter-spacing: -1.2px; color: var(--dark-green); }
 .cap-t { margin-top: 15px; font: 500 35px/1.4 var(--f-pre); letter-spacing: -1.4px; color: var(--black); }
 
 /* 제안-3: 두 카드 비교 */
