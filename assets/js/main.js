@@ -310,12 +310,7 @@
     });
     tl.from(q(el, '.cap-sense > *'), { opacity: 0, x: -24, duration: 0.6, ease: 'power3.out', stagger: 0.12 }, 1.5)
       .from(q(el, '.cap-rel > *'), { opacity: 0, x: -24, duration: 0.6, ease: 'power3.out', stagger: 0.12 }, 2.1);
-    // 종이들이 바람에 살짝 흔들림
-    const float = sks.map((sk, i) => gsap.to(sk, {
-      y: [-8, 7, -6, 9][i], rotation: [0.8, -0.7, 0.6, -0.9][i], duration: [3.6, 4.2, 3.9, 4.6][i],
-      ease: 'sine.inOut', repeat: -1, yoyo: true, delay: 2.4 + i * 0.2,
-    }));
-    return [tl, ...float];
+    return [tl];
   };
 
   intros.prop3 = (el) => {
