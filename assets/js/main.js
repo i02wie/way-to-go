@@ -276,8 +276,9 @@
     }));
     const tl = gsap.timeline();
     tl.set(cards, { x: (i) => pile[i].x, y: (i) => pile[i].y - 60, rotation: (i) => pile[i].r, scale: 1.15, opacity: 0 }, 0)
-      .set([slogan, ...blocks], { opacity: 0 }, 0)
-      // 1) 사진이 한 장씩 툭툭 떨어져 쌓임
+      .set(blocks, { opacity: 0 }, 0)
+      .fromTo(slogan, { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.8, ease: 'power3.out' }, 0)
+      // 1) 슬로건이 보이는 자리에 사진이 한 장씩 툭툭 떨어져 쌓임
       .to(cards, { y: (i) => pile[i].y, scale: 1, opacity: 1, duration: 0.45, ease: 'power3.out', stagger: 0.11 }, 0.1)
       .addLabel('spread', 2.0)
       // 2) 사방으로 퍼지며 사라짐
@@ -288,9 +289,9 @@
         duration: 1.4, ease: 'power3.out', stagger: { each: 0.025, from: 'end' },
       }, 'spread')
       .to(cards, { opacity: 0, duration: 0.9, ease: 'power1.in', stagger: { each: 0.025, from: 'end' } }, 'spread+=0.1')
-      // 3) 그 자리에 슬로건, 이어서 위아래 글
-      .fromTo(slogan, { opacity: 0, scale: 0.85 }, { opacity: 1, scale: 1, duration: 1.0, ease: 'power3.out' }, 'spread+=0.25')
-      .fromTo(blocks, { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.8, ease: 'power3.out', stagger: 0.08 }, 'spread+=0.7');
+      // 3) 슬로건은 퍼질 때 같이 사라지고, 위아래 글이 나타남
+      .to(slogan, { opacity: 0, scale: 1.12, filter: 'blur(8px)', duration: 0.7, ease: 'power2.in' }, 'spread')
+      .fromTo(blocks, { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.8, ease: 'power3.out', stagger: 0.08 }, 'spread+=0.5');
     return [tl];
   };
 
