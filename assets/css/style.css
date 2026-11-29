@@ -307,7 +307,6 @@ img { display: block; max-width: none; }
   border-radius: 74px; background: #fff; box-shadow: 0 0 73px #e4ffa1; text-align: center;
   font: 600 44.4px/1.5 var(--f-pre); letter-spacing: -1.78px; color: #707070;
 }
-.calm-fade { position: absolute; left: 302px; top: 622px; width: 649px; height: 381px; background: linear-gradient(to left, #d0e6a3, rgba(208,230,163,0)); }
 html[lang="en"] .p4-title { font-size: 60px; letter-spacing: -2.4px; }
 html[lang="en"] .calm-card { font-size: 40px; }
 
@@ -522,4 +521,4 @@ html[lang="en"].m .p4-title { font-size: 42px; }
 .m .ui-news { top: 639px; }
 .m .p4-calm { position: relative; width: 1070px; height: 480px; zoom: .729; }
 .m .calm-card { top: 120px; }
-.m .calm-fade { top: 39px; }
+.m 
