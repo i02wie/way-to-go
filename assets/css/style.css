@@ -108,7 +108,7 @@ img { display: block; max-width: none; }
 /* ---------- 개요-1 ---------- */
 .bg-photo { left: -355px; top: -242px; width: 3135px; height: 1750px; }
 .bg-photo img { width: 100%; height: 100%; object-fit: cover; }
-.top-fade { left: 4px; top: 0; width: 2136px; height: 681px; background: linear-gradient(to bottom, #fff, rgba(255,255,255,0)); }
+.top-fade { left: 0; top: 0; width: 2140px; height: 681px; background: linear-gradient(to bottom, #fff, rgba(255,255,255,0)); }
 .kicker, .hero-title { left: 50%; transform: translateX(-50%); white-space: nowrap; text-align: center; }
 .kicker { top: 96px; margin-left: .5px; font: 600 48px/1.3 var(--f-asta); letter-spacing: -1.92px; }
 .hero-title { top: 158px; font: 700 70px/1.3 var(--f-asta); letter-spacing: -3.5px; }
