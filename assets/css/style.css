@@ -304,9 +304,15 @@ img { display: block; max-width: none; }
 .ui-btn.dim { opacity: .6; }
 .calm-card {
   position: absolute; left: 151px; top: 703px; width: 738px; height: 229px; display: flex; align-items: center; justify-content: center;
-  border-radius: 74px; background: #fff; box-shadow: 0 0 73px #e4ffa1; text-align: center;
+  border-radius: 74px; background: #fff; text-align: center;
   font: 600 44.4px/1.5 var(--f-pre); letter-spacing: -1.78px; color: #707070;
+  --cut: -8%;
+  -webkit-mask-image: linear-gradient(to left, transparent var(--cut), #000 calc(var(--cut) + 3%));
+  mask-image: linear-gradient(to left, transparent var(--cut), #000 calc(var(--cut) + 3%));
 }
+.calm-glow { position: absolute; left: 151px; top: 703px; width: 738px; height: 229px; border-radius: 74px; box-shadow: 0 0 73px #e4ffa1; }
+.calm-dust { position: absolute; left: 0; top: 0; width: 100%; height: 100%; pointer-events: none; }
+.calm-dust i { position: absolute; border-radius: 50%; opacity: 0; will-change: transform, opacity; }
 html[lang="en"] .p4-title { font-size: 60px; letter-spacing: -2.4px; }
 html[lang="en"] .calm-card { font-size: 40px; }
 
@@ -520,7 +526,7 @@ html[lang="en"].m .p4-title { font-size: 42px; }
 .m .ui-shop { top: 472px; }
 .m .ui-news { top: 639px; }
 .m .p4-calm { position: relative; width: 1070px; height: 480px; zoom: .729; }
-.m .calm-card { top: 120px; }
+.m .calm-card, .m .calm-glow { top: 120px; }
 .m 
 /* 제안-3·4 영어 위치 (피그마 English 페이지 기준) */
 html[lang="en"]:not(.m) .box-calm .b2 { left: 484px; }

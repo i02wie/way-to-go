@@ -340,10 +340,53 @@
       .from(q(el, '.p4-tobe .p4-label, .p4-tobe .p4-title'), { opacity: 0, y: 30, duration: 0.8, ease: 'power3.out', stagger: 0.12 }, 0.25)
       // As is: 알림이 하나씩 계속 나타나 쌓임
       .from(q(el, '.ui'), { opacity: 0, y: 30, duration: 0.5, ease: 'power3.out', stagger: 0.32 }, 0.8)
-      // To be: 카드가 부드럽게 나타났다가, 왼쪽 알림이 다 뜬 뒤 스르르 사라짐
-      .from(q(el, '.calm-card'), { opacity: 0, scale: 0.94, duration: 1.0, ease: 'power2.out' }, 2.6)
-      .to(q(el, '.calm-card'), { opacity: 0, scale: 0.97, filter: 'blur(6px)', duration: 2.2, ease: 'power1.inOut' }, 4.4);
-    return [tl];
+      // To be: 카드가 부드럽게 나타남
+      .from(q(el, '.calm-card, .calm-glow'), { opacity: 0, scale: 0.94, duration: 1.0, ease: 'power2.out' }, 2.6);
+
+    // 반복: 오른쪽부터 가루처럼 파사삭 부서져 사라졌다가 다시 나타남
+    const card = el.querySelector('.calm-card');
+    const glow = el.querySelector('.calm-glow');
+    const box = card.parentElement;
+    let dust = box.querySelector('.calm-dust');
+    if (!dust) {
+      dust = document.createElement('div');
+      dust.className = 'calm-dust';
+      dust.setAttribute('aria-hidden', 'true');
+      const cols = ['#fff', '#fff', '#fff', '#f2f2f2', '#e4ffa1', '#c9c9c9'];
+      for (let n = 0; n < 380; n++) {
+        const fx = Math.random(), fy = Math.random();
+        // 둥근 모서리 밖 점은 버림
+        const r = 74 / 738, ry = 74 / 229;
+        const cx = Math.min(Math.max(fx, r), 1 - r), cy = Math.min(Math.max(fy, ry), 1 - ry);
+        if (((fx - cx) / r) ** 2 + ((fy - cy) / ry) ** 2 > 1) { n--; continue; }
+        const d = document.createElement('i');
+        const sz = 6 + Math.random() * 12;
+        d.style.cssText = `width:${sz}px;height:${sz}px;background:${cols[n % cols.length]}`;
+        d.dataset.fx = fx; d.dataset.fy = fy;
+        dust.appendChild(d);
+      }
+      box.appendChild(dust);
+    }
+    const bits = [...dust.children];
+    bits.forEach((d) => {
+      d.style.left = (card.offsetLeft + d.dataset.fx * card.offsetWidth) + 'px';
+      d.style.top = (card.offsetTop + d.dataset.fy * card.offsetHeight) + 'px';
+    });
+    const SWEEP = 1.5;
+    const loop = gsap.timeline({ repeat: -1, repeatDelay: 0, delay: 5.2 });
+    loop.fromTo(card, { '--cut': '-8%' }, { '--cut': '100%', duration: SWEEP, ease: 'none' }, 0)
+      .to(glow, { opacity: 0, duration: SWEEP, ease: 'power1.in' }, 0);
+    bits.forEach((d) => {
+      const at = (1 - d.dataset.fx) * SWEEP * 0.94;
+      loop.fromTo(d, { opacity: 1, x: 0, y: 0, scale: 1 }, {
+        opacity: 0, x: 40 + Math.random() * 200, y: -(30 + Math.random() * 170), scale: 0.2,
+        duration: 0.9 + Math.random() * 0.9, ease: 'power2.out', immediateRender: false,
+      }, at);
+    });
+    loop.set(card, { '--cut': '-8%', opacity: 0, scale: 0.94 }, 3.4)
+      .to([card, glow], { opacity: 1, scale: 1, duration: 1.0, ease: 'power2.out' }, 3.4)
+      .to({}, { duration: 3.0 }, 4.4);
+    return [tl, loop];
   };
 
   function enter(el) {
