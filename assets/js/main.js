@@ -148,6 +148,11 @@
     go(order.findIndex((o) => o.sec === target && o.sub === 0));
   }));
   document.querySelectorAll('[data-action="next"]').forEach((b) => b.addEventListener('click', next));
+  document.querySelectorAll('[data-action="home"]').forEach((b) => b.addEventListener('click', (e) => {
+    e.stopPropagation();
+    if (MOBILE) window.scrollTo({ top: 0, behavior: reduceMotion ? 'auto' : 'smooth' });
+    else go(0);
+  }));
 
   /* ---------- 페이지별 등장 애니메이션 ---------- */
   const q = (root, sel) => root.querySelectorAll(sel);
@@ -205,7 +210,6 @@
     tl.from(q(el, '.title, .subtitle'), { opacity: 0, y: 40, duration: 0.8, ease: 'power3.out', stagger: 0.15 })
       .from(q(el, '.ring'), { opacity: 0, scale: 0.6, duration: 1.4, ease: 'power3.out', stagger: 0.12 }, 0.1)
       .from(q(el, '.glow'), { opacity: 0, scale: 0.5, duration: 1.6, ease: 'power2.out' }, 0.3)
-      .from(q(el, '.aura'), { opacity: 0, scale: 0.4, duration: 2.2, ease: 'power2.out' }, 0.2)
       .from(q(el, '.calm-woman'), { opacity: 0, duration: 1.6, ease: 'power1.out' }, 0.7)
       .from(q(el, '.ai-char'), { opacity: 0, y: 30, duration: 0.9, ease: 'power3.out' }, 0.6)
       .from(q(el, '.calm-col > *'), { opacity: 0, y: 24, duration: 0.6, ease: 'power3.out', stagger: 0.1 }, 1.0);
@@ -214,15 +218,7 @@
       gsap.to(q(el, '.ring-1'), { rotation: 360, duration: 240, ease: 'none', repeat: -1 }),
       gsap.to(q(el, '.ring-2'), { rotation: -360, duration: 160, ease: 'none', repeat: -1 }),
       gsap.to(q(el, '.ring-3'), { rotation: 360, duration: 120, ease: 'none', repeat: -1 }),
-      gsap.to(q(el, '.glow'), { scale: 1.1, duration: 3.6, ease: 'sine.inOut', repeat: -1, yoyo: true, delay: 1.9 }),
-      // 빛 덩어리들이 각자 다른 속도로 흔들리며 일렁임
-      ...[...q(el, '.aura .blob')].map((b, i) => gsap.to(b, {
-        keyframes: [
-          { x: [140, -90, 60, -120][i], y: [-70, 110, -100, 60][i], scale: [1.12, 0.9, 1.18, 1.1][i], rotation: [12, -18, 25, -10][i] },
-          { x: [-110, 80, -70, 130][i], y: [90, -60, 80, -90][i], scale: [0.94, 1.15, 0.9, 0.95][i], rotation: [-10, 15, -20, 14][i] },
-        ],
-        duration: [9, 7, 8, 6.5][i], ease: 'sine.inOut', repeat: -1, yoyo: true, delay: 1.2 + i * 0.3,
-      })),
+      gsap.to(q(el, '.glow'), { scale: 1.08, duration: 3.2, ease: 'sine.inOut', repeat: -1, yoyo: true, delay: 1.9 }),
       gsap.to(q(el, '.ai-char'), { y: -12, duration: 2.4, ease: 'sine.inOut', repeat: -1, yoyo: true, delay: 1.5 }),
     ];
     return [tl, ...loops];
@@ -356,7 +352,7 @@
       for (let n = 0; n < 380; n++) {
         const fx = Math.random(), fy = Math.random();
         // 둥근 모서리 밖 점은 버림
-        const r = 74 / 738, ry = 74 / 229;
+        const r = 40 / 738, ry = 40 / 229;
         const cx = Math.min(Math.max(fx, r), 1 - r), cy = Math.min(Math.max(fy, ry), 1 - ry);
         if (((fx - cx) / r) ** 2 + ((fy - cy) / ry) ** 2 > 1) { n--; continue; }
         const d = document.createElement('i');
@@ -387,6 +383,108 @@
       .to([card, glow], { opacity: 1, scale: 1, duration: 1.0, ease: 'power2.out' }, 3.4)
       .to({}, { duration: 3.0 }, 4.4);
     return [tl, loop];
+  };
+
+  // 시나리오: 6가지 순간 영상 캐러셀 (가운데 카드 + 양옆 살짝 보임)
+  // 영상은 assets/video/scenario-1.mp4 ~ scenario-6.mp4 로 넣으면 자동으로 재생됨
+  const SC_PITCH = 1088, SC_HOLD = 4.8;
+  intros.scen = (el) => {
+    const cards = [...q(el, '.sc-card')];
+    const caps = [...q(el, '.sc-cap')];
+    const N = cards.length;
+    let cur = 0, timer = null, alive = true;
+    const offOf = (i) => { let o = ((i - cur) % N + N) % N; if (o > 3) o -= N; return o; };
+    caps.forEach((c) => gsap.set(c.children, { rotation: -5, transformOrigin: '0 0' }));
+    gsap.set(caps, { autoAlpha: 0 });
+
+    cards.forEach((card) => {
+      const v = card.querySelector('video');
+      if (v && !v.dataset.tried) {
+        v.dataset.tried = '1';
+        v.addEventListener('loadeddata', () => card.classList.add('has-video'), { once: true });
+        v.src = v.dataset.src;
+        v.preload = 'auto';
+      }
+    });
+
+    function showCap(i, delay = 0) {
+      const ps = caps[i].children;
+      gsap.set(caps[i], { autoAlpha: 1 });
+      gsap.fromTo(ps, { opacity: 0, scale: 0.5, y: 30 }, { opacity: 1, scale: 1, y: 0, duration: 0.6, ease: 'back.out(2.2)', stagger: 0.14, delay, overwrite: true });
+    }
+    function hideCap(i) {
+      gsap.to(caps[i].children, { opacity: 0, y: -24, duration: 0.3, ease: 'power2.in', stagger: 0.05, overwrite: true,
+        onComplete: () => gsap.set(caps[i], { autoAlpha: 0 }) });
+    }
+    function schedule() {
+      if (timer) timer.kill();
+      timer = null;
+      cards.forEach((c, i) => { const v = c.querySelector('video'); if (v && i !== cur) v.pause(); });
+      const card = cards[cur], v = card.querySelector('video');
+      if (card.classList.contains('has-video') && v) {
+        v.currentTime = 0;
+        const p = v.play(); if (p && p.catch) p.catch(() => {});
+        v.onended = () => { if (alive) goTo(cur + 1); };
+      } else {
+        timer = gsap.delayedCall(SC_HOLD, () => { if (alive) goTo(cur + 1); });
+      }
+    }
+    function place(animate) {
+      cards.forEach((c, i) => {
+        const o = offOf(i);
+        c.classList.toggle('is-current', o === 0);
+        const prevO = +(c.dataset.off ?? o);
+        c.dataset.off = o;
+        const jump = Math.abs(prevO - o) > 1;
+        const vars = { x: o * SC_PITCH, scale: o === 0 ? 1 : 0.94, opacity: Math.abs(o) <= 1 ? 1 : 0 };
+        if (!animate || jump) gsap.set(c, vars);
+        else gsap.to(c, { ...vars, duration: 0.9, ease: 'power3.inOut', overwrite: true });
+      });
+    }
+    function goTo(n) {
+      const nn = ((n % N) + N) % N;
+      if (nn === cur) return;
+      hideCap(cur);
+      cur = nn;
+      place(true);
+      showCap(cur, 0.55);
+      schedule();
+    }
+    const onClick = (e) => {
+      const card = e.target.closest('.sc-card');
+      if (!card) return;
+      const o = offOf(+card.dataset.i);
+      if (o !== 0) goTo(cur + o);
+    };
+    el.addEventListener('click', onClick);
+
+    cards.forEach((c) => { delete c.dataset.off; });
+    place(false);
+    const tl = gsap.timeline();
+    tl.from(q(el, '.sc-title, .sc-sub'), { opacity: 0, y: 40, duration: 0.8, ease: 'power3.out', stagger: 0.12 }, 0)
+      .from(q(el, '.sc-stage'), { x: 360, opacity: 0, duration: 1.1, ease: 'power3.out' }, 0.3)
+      .add(() => { showCap(cur); schedule(); }, 1.0);
+    const ctl = {
+      kill() {
+        alive = false;
+        if (timer) timer.kill();
+        el.removeEventListener('click', onClick);
+        cards.forEach((c) => { const v = c.querySelector('video'); if (v) { v.pause(); v.onended = null; } gsap.killTweensOf(c); gsap.set(c, { clearProps: 'all' }); delete c.dataset.off; });
+        caps.forEach((c) => { gsap.killTweensOf(c.children); gsap.set([c, ...c.children], { clearProps: 'all' }); });
+      },
+    };
+    return [tl, ctl];
+  };
+
+  intros.value = (el) => {
+    const tl = gsap.timeline();
+    tl.fromTo(q(el, '.v-photo img'), { scale: 1.14 }, { scale: 1, duration: 3.2, ease: 'power2.out' }, 0)
+      .from(q(el, '.v-shade'), { opacity: 0, duration: 1.4, ease: 'power1.out' }, 0.3)
+      .from(q(el, '.v-title'), { opacity: 0, y: 50, filter: 'blur(10px)', duration: 1.2, ease: 'power3.out' }, 0.8)
+      .from(q(el, '.v-body'), { opacity: 0, y: 30, duration: 1.0, ease: 'power3.out' }, 1.5)
+      .from(q(el, '.v-home'), { opacity: 0, y: -20, duration: 0.7, ease: 'power2.out' }, 2.0);
+    const drift = gsap.to(q(el, '.v-photo img'), { scale: 1.04, xPercent: -1, duration: 9, ease: 'sine.inOut', repeat: -1, yoyo: true, delay: 3.2 });
+    return [tl, drift];
   };
 
   function enter(el) {
