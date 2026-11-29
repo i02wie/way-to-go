@@ -49,7 +49,13 @@
     altWoman: 'Illustration of a person sitting on the grass, smiling',
     altAi: 'Illustration of an AI character holding a pencil',
 
-    ph2: 'Background 3 · Design in progress',
+    q3a: 'How',
+    q3b: 'should AI',
+    q3c: 'help us?',
+    b3title: 'Then how should<br>technology step back?',
+    b3sub: 'It’s not about AI helping less.<br>It’s about changing how it helps,<br>so it knows when to step back in our moments.',
+    altGlasses: 'A person adjusting their glasses, lost in thought',
+
     ph3: 'Proposal · Design in progress',
     ph4: 'Scenarios · Design in progress',
     ph5: 'Value · Design in progress',
