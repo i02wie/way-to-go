@@ -590,3 +590,8 @@ html[lang="en"] .sc-cap[data-i="2"] .sc-l2 { left: 164px; top: 64px; }
 html[lang="en"] .sc-cap[data-i="3"] .sc-l2 { left: 98px; top: 69px; }
 html[lang="en"] .sc-cap[data-i="4"] .sc-l2 { left: 100px; top: 70px; }
 html[lang="en"] .sc-cap[data-i="5"] .sc-l2 { left: 147px; top: 67px; }
+/* 영어: 제안-3 말풍선 위치 (피그마 English 기준) */
+html[lang="en"]:not(.m) .box-manual .b2 { left: 152px; }
+html[lang="en"]:not(.m) .box-manual .b3 { left: 528px; }
+html[lang="en"]:not(.m) .box-calm .b1 { top: 416px; }
+html[lang="en"]:not(.m) .box-calm .b2 { left: 460px; top: 527px; }
