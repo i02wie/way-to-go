@@ -722,8 +722,13 @@ html.m[lang="en"] .sc-sub br { display: none; }
 .m .v-body { margin-top: 24px; }
 .m .v-home { left: 0 !important; right: 0; top: auto !important; bottom: 100px; width: fit-content; margin: 0 auto; height: 70px; font-size: 32px; padding: 0 32px; }
 html:not(.m) .mbr { display: none; }
-html.m[lang="en"] .s-bg3 .c3 { left: 330px !important; }
+html.m[lang="en"] .s-bg3 .c3 { left: 330px !important; margin-left: 0; }
 html.m[lang="en"] .v-title { font-size: 44px; line-height: 58px; letter-spacing: -2px; }
 /* 배경-2 휴대폰: 옆으로 넘기는 줄 안에서도 사진 합성(color-dodge)이 흰 바탕 위에서 되도록 (아이폰에서 검게 보이던 문제) */
 .m .s-bg2 .m-swipe, .m .bg2-col { background: #fff; isolation: isolate; }
 .m .s-bg3 .bg3-sub { font-size: 26px; line-height: 38px; letter-spacing: -1.2px; }
+/* 배경-2 모바일: 일러스트가 열 밖으로 11px 삐져나와 그 부분이 검게 보이던 것 잘라냄 */
+.m .s-bg2 .calm-woman { clip-path: inset(0 11px 0 0); }
+/* 가치-1 본문: 두 문단 사이 간격 (피그마 Mobile 8px) */
+.pgap { display: block; height: 0; }
+.m .pgap { height: 8px; }
