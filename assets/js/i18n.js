@@ -49,9 +49,10 @@
     altWoman: 'Illustration of a person sitting on the grass, smiling',
     altAi: 'Illustration of an AI character holding a pencil',
 
-    q3a: 'How',
-    q3b: 'should AI',
-    q3c: 'help us?',
+    q3a: 'How should AI',
+    q3b: 'help us',
+    q3c: '?',
+    q3d: 'step back, and when',
     b3title: 'Then how should<br>technology step back?',
     b3sub: 'It’s not about AI helping less.<br>It’s about changing how it helps,<br>so it knows when to step back in our moments.',
     altGlasses: 'A person adjusting their glasses, lost in thought',
