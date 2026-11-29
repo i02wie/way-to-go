@@ -190,6 +190,7 @@
       tl.from(q(el, '.title, .subtitle'), { opacity: 0, y: 40, duration: 0.8, ease: 'power3.out', stagger: 0.15 })
         .from(q(el, '.bubble'), { opacity: 0, scale: 0.7, transformOrigin: '0% 100%', duration: 0.7, ease: 'back.out(1.8)', stagger: 0.35 }, 0.4)
         .from(q(el, '.bubble .hl'), { scaleX: 0, duration: 0.7, ease: 'power2.inOut', stagger: 0.35 }, 0.9)
+        .from(q(el, '.bubble p b'), { backgroundSize: '0% 100%', duration: 0.7, ease: 'power2.inOut', stagger: 0.35 }, 0.9)
         .from(q(el, '.film'), { opacity: 0, duration: 0.8 }, 0.2);
       if (!marquee && !reduceMotion) {
         marquee = gsap.to(el.querySelector('.film-row'), { x: -2970, duration: 60, ease: 'none', repeat: -1 });

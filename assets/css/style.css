@@ -95,7 +95,7 @@ img { display: block; max-width: none; }
 .lang {
   left: 80px; top: 64px; width: 156px; height: 80px;
   border: 4px solid var(--black); border-radius: 60px; background: var(--green);
-  cursor: default;
+  cursor: pointer; transition: background-color .3s ease;
 }
 .lang img { position: absolute; left: calc(50% - 32.5px); top: 50%; transform: translate(-50%, -50%); }
 .lang span { position: absolute; left: calc(50% + 22.5px); top: calc(50% - 26px); transform: translateX(-50%); font: 500 40px/1.25 var(--f-outfit); letter-spacing: -1.6px; }
@@ -300,3 +300,23 @@ img { display: block; max-width: none; }
 .m .calm-col { transform: none; align-self: center; }
 .m .calm-human { margin-top: 620px; }
 .m .calm-head, .m .calm-sub { white-space: normal; text-align: center; }
+
+/* =================================================================
+   영어 (html lang="en") — 글 길이가 달라서 위치·폭만 조금 손봄
+   ================================================================= */
+.lang:hover { background: var(--dot); }
+.bubble p b { background: linear-gradient(transparent 58%, var(--dot) 58%, var(--dot) 92%, transparent 92%) no-repeat 0 0 / 100% 100%; }
+html:not([lang="en"]):not(.m) .bubble p b { background: none; }
+html[lang="en"] .bubble .hl { display: none; }
+html[lang="en"]:not(.m) .bubble { width: auto !important; }
+html[lang="en"]:not(.m) .bubble p { position: relative; left: 0; top: 0; padding: 32px 48px; }
+html[lang="en"]:not(.m) .bub1 { left: auto !important; right: 128px; }
+html[lang="en"]:not(.m) .s-cover .c3 { left: 300px !important; }
+html[lang="en"]:not(.m) .s-cover .chip-rot { width: auto !important; justify-content: flex-start; }
+html[lang="en"]:not(.m) .s-intro1 .c2 { left: 581px !important; }
+html[lang="en"] .quote-text { width: auto !important; white-space: nowrap; }
+html[lang="en"] .m-nav a { gap: 5px; }
+html[lang="en"] .m-nav .label { font-size: 19px; letter-spacing: -0.6px; }
+html.m[lang="en"] .subtitle br { display: none; }
+html.m[lang="en"] .s-cover .chip { font-size: 50px; }
+html.m[lang="en"] .s-cover > .chip:nth-of-type(2) { margin-left: 60px; }
