@@ -201,7 +201,7 @@ img { display: block; max-width: none; }
 .s-prop1 .pola-field { left: 0; top: 0; width: 100%; height: 100%; pointer-events: none; }
 .pola {
   position: absolute; width: 340px; height: auto; transform: rotate(var(--r, 0deg));
-  box-shadow: 0 14px 34px rgba(0,0,0,.10), 0 2px 6px rgba(0,0,0,.06); will-change: transform;
+  filter: drop-shadow(0 12px 22px rgba(0,0,0,.12)) drop-shadow(0 1px 3px rgba(0,0,0,.08)); will-change: transform;
 }
 .pola:nth-child(1)  { left: 40px;   top: 70px;   --r: -9deg; }
 .pola:nth-child(2)  { left: 395px;  top: 150px;  --r: 6deg; }
