@@ -206,10 +206,6 @@ img { display: block; max-width: none; }
 .v-text { left: 0; right: 0; top: 883px; text-align: center; color: #fff; }
 .v-title { font: 700 70px/1.3 var(--f-asta); letter-spacing: -3.5px; }
 .v-body { margin-top: 36px; font: 500 35px/1.4 var(--f-pre); letter-spacing: -1.4px; }
-html[lang="en"] .v-title { font-size: 64px; letter-spacing: -2.6px; }
-html[lang="en"] .v-body { font-size: 32px; letter-spacing: -.8px; }
-html[lang="en"] .sc-cap p { font-size: 54px; letter-spacing: -1.6px; }
-html[lang="en"] .sc-sub { left: 1000px; }
 
 /* 세로 화면 안내 (휴대폰 세로 모드용 레이아웃은 다음 단계에서) */
 .rotate-hint { display: none; }
@@ -353,7 +349,6 @@ html[lang="en"] .sc-sub { left: 1000px; }
 .calm-glow { position: absolute; left: 166px; top: 703px; width: 738px; height: 229px; border-radius: 40px; box-shadow: 0 0 73px #e4ffa1; }
 .calm-dust { position: absolute; left: 0; top: 0; width: 100%; height: 100%; pointer-events: none; }
 .calm-dust i { position: absolute; border-radius: 50%; opacity: 0; will-change: transform, opacity; }
-html[lang="en"] .p4-title { font-size: 60px; letter-spacing: -2.4px; }
 html[lang="en"] .calm-card { font-size: 40px; }
 
 /* =================================================================
@@ -485,11 +480,13 @@ html:not([lang="en"]):not(.m) .bubble p b { background: none; }
 html[lang="en"] .bubble .hl { display: none; }
 html[lang="en"]:not(.m) .bubble { width: auto !important; }
 html[lang="en"]:not(.m) .bubble p { position: relative; left: 0; top: 0; padding: 32px 48px; }
-html[lang="en"]:not(.m) .bub1 { left: auto !important; right: 128px; }
-html[lang="en"]:not(.m) .s-cover .c3 { left: 300px !important; }
-html[lang="en"]:not(.m) .s-cover .chip-rot { left: 553.4px !important; top: 723px !important; width: 431.7px !important; height: 132.6px !important; }
-html[lang="en"]:not(.m) .s-intro1 .c2 { left: 581px !important; }
-html[lang="en"]:not(.m) .s-intro1 .c4 { left: 1128px !important; top: 1092px !important; }
+html[lang="en"]:not(.m) .bub1 { left: auto !important; right: 94px; }
+html[lang="en"]:not(.m) .s-cover .c3 { left: 220px !important; }
+html[lang="en"]:not(.m) .s-cover .chip-rot { left: 573px !important; top: 720px !important; width: 431.7px !important; height: 132.6px !important; }
+html[lang="en"]:not(.m) .s-intro1 .c2 { left: 572px !important; top: 1038px !important; }
+html[lang="en"]:not(.m) .s-intro1 [data-i18n="i3"] { left: 796px !important; top: 1148px !important; }
+html[lang="en"]:not(.m) .s-intro1 [data-i18n="i5"] { left: 1665px !important; top: 1188px !important; }
+html[lang="en"]:not(.m) .s-intro1 .c4 { left: 1295px !important; top: 1079px !important; }
 html[lang="en"]:not(.m) .bub2 { left: 1119px !important; }
 html[lang="en"] .quote-text { width: auto !important; white-space: nowrap; }
 html[lang="en"] .m-nav a { gap: 5px; }
@@ -585,3 +582,11 @@ html[lang="en"]:not(.m) .ui-news { left: 264px; top: 1165px; }
 .m .v-text { left: 0 !important; top: auto !important; bottom: 90px; padding: 0 40px; }
 .m .v-title { font-size: 50px; letter-spacing: -2px; text-wrap: balance; }
 .m .v-body { font-size: 27px; letter-spacing: -1px; margin-top: 28px; }
+/* 영어: 제안-2 감각 캡션, 시나리오 두 줄 간격 (피그마 English 기준) */
+html[lang="en"]:not(.m) .cap-sense { left: 1616px; }
+html[lang="en"] .sc-cap .sc-l2 { left: 96px; top: 68px; }
+html[lang="en"] .sc-cap[data-i="1"] .sc-l2 { left: 118px; top: 69px; }
+html[lang="en"] .sc-cap[data-i="2"] .sc-l2 { left: 164px; top: 64px; }
+html[lang="en"] .sc-cap[data-i="3"] .sc-l2 { left: 98px; top: 69px; }
+html[lang="en"] .sc-cap[data-i="4"] .sc-l2 { left: 100px; top: 70px; }
+html[lang="en"] .sc-cap[data-i="5"] .sc-l2 { left: 147px; top: 67px; }
