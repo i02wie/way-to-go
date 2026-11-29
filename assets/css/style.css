@@ -624,8 +624,8 @@ html:not([lang="en"]) .sc-cap[data-i="5"] { left: 735px; }
 /* 개요-2: 가운데 카드가 화면 가운데, 양옆 카드는 살짝 보임 */
 .m .s-intro2 { display: block; width: auto; margin-left: 0; padding: 84px 0 84px; }
 .m .s-intro2 .title, .m .s-intro2 .subtitle { margin-left: 48px; margin-right: 48px; max-width: 684px; }
-.m .s-intro2 .m-swipe { margin-top: 72px; padding: 0 92px 48px; scroll-padding: 0 92px; }
-.m .s-intro2 .card { margin-top: 0; scroll-snap-align: center; }
+.m .s-intro2 .m-swipe { margin-top: 72px; padding: 0 48px 48px; scroll-padding: 0 48px; }
+.m .s-intro2 .card { margin-top: 0; }
 
 /* 배경-2: AI 열 · 사람 열을 가로로 */
 .m .s-bg2 { display: block; padding: 84px 0 63px; overflow: hidden; }
