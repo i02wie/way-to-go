@@ -171,7 +171,6 @@
     intro1(el) {
       const tl = gsap.timeline();
       tl.fromTo(q(el, '.bg-photo'), { scale: 1.12 }, { scale: 1, duration: 3, ease: 'power2.out' })
-        .from(q(el, '.kicker, .hero-title'), { opacity: 0, y: 40, duration: 0.8, ease: 'power3.out', stagger: 0.15 }, 0.3)
         .from(q(el, '.chip'), { opacity: 0, y: 30, scale: 0.8, duration: 0.6, ease: 'back.out(2)', stagger: 0.22 }, 0.9);
       return [tl];
     },
@@ -179,9 +178,8 @@
       const tl = gsap.timeline();
       const count = el.querySelector('.count');
       const num = { v: 0 };
-      tl.from(q(el, '.title, .subtitle'), { opacity: 0, y: 40, duration: 0.8, ease: 'power3.out', stagger: 0.15 })
-        .from(q(el, '.card'), { opacity: 0, y: 80, duration: 0.8, ease: 'power3.out', stagger: 0.14 }, 0.25)
-        .from(q(el, '.news'), { opacity: 0, y: 60, rotate: (i) => [-4, 3, -2][i], duration: 0.7, ease: 'back.out(1.6)', stagger: 0.15 }, 0.7)
+      // 제목·설명·회색 카드(제목 포함)는 처음부터 고정
+      tl.from(q(el, '.news'), { opacity: 0, y: 60, rotate: (i) => [-4, 3, -2][i], duration: 0.7, ease: 'back.out(1.6)', stagger: 0.15 }, 0.7)
         .from(q(el, '.bar'), { scaleY: 0, duration: 1.0, ease: 'power3.out', stagger: 0.25 }, 0.8)
         .from(q(el, '.chart-line-clip'), { clipPath: 'inset(0 100% 0 0)', duration: 0.9, ease: 'power2.inOut' }, 1.4)
         .from(q(el, '.bar-dot'), { scale: 0, duration: 0.4, ease: 'back.out(3)' }, 2.0)
@@ -192,11 +190,10 @@
     },
     bg1(el) {
       const tl = gsap.timeline();
-      tl.from(q(el, '.title, .subtitle'), { opacity: 0, y: 40, duration: 0.8, ease: 'power3.out', stagger: 0.15 })
-        .from(q(el, '.bubble'), { opacity: 0, scale: 0.7, transformOrigin: '0% 100%', duration: 0.7, ease: 'back.out(1.8)', stagger: 0.35 }, 0.4)
+      // 제목·설명·회색 영역은 처음부터 고정
+      tl.from(q(el, '.bubble'), { opacity: 0, scale: 0.7, transformOrigin: '0% 100%', duration: 0.7, ease: 'back.out(1.8)', stagger: 0.35 }, 0.4)
         .from(q(el, '.bubble .hl'), { scaleX: 0, duration: 0.7, ease: 'power2.inOut', stagger: 0.35 }, 0.9)
-        .from(q(el, '.bubble p b'), { backgroundSize: '0% 100%', duration: 0.7, ease: 'power2.inOut', stagger: 0.35 }, 0.9)
-        .from(q(el, '.film'), { opacity: 0, duration: 0.8 }, 0.2);
+        .from(q(el, '.bubble p b'), { backgroundSize: '0% 100%', duration: 0.7, ease: 'power2.inOut', stagger: 0.35 }, 0.9);
       if (!marquee && !reduceMotion) {
         marquee = gsap.to(el.querySelector('.film-row'), { x: -2970, duration: 60, ease: 'none', repeat: -1 });
       }
@@ -207,9 +204,8 @@
 
   intros.bg2 = (el) => {
     const tl = gsap.timeline();
-    tl.from(q(el, '.title, .subtitle'), { opacity: 0, y: 40, duration: 0.8, ease: 'power3.out', stagger: 0.15 })
-      .from(q(el, '.ring'), { opacity: 0, scale: 0.6, duration: 1.4, ease: 'power3.out', stagger: 0.12 }, 0.1)
-      .from(q(el, '.glow'), { opacity: 0, scale: 0.5, duration: 1.6, ease: 'power2.out' }, 0.3)
+    // 제목·설명, 원 그라데이션은 피그마 그대로 고정
+    tl.from(q(el, '.ring'), { opacity: 0, scale: 0.6, duration: 1.4, ease: 'power3.out', stagger: 0.12 }, 0.1)
       .from(q(el, '.calm-woman'), { opacity: 0, duration: 1.6, ease: 'power1.out' }, 0.7)
       .from(q(el, '.ai-char'), { opacity: 0, y: 30, duration: 0.9, ease: 'power3.out' }, 0.6)
       .from(q(el, '.calm-col > *'), { opacity: 0, y: 24, duration: 0.6, ease: 'power3.out', stagger: 0.1 }, 1.0);
@@ -218,7 +214,6 @@
       gsap.to(q(el, '.ring-1'), { rotation: 360, duration: 240, ease: 'none', repeat: -1 }),
       gsap.to(q(el, '.ring-2'), { rotation: -360, duration: 160, ease: 'none', repeat: -1 }),
       gsap.to(q(el, '.ring-3'), { rotation: 360, duration: 120, ease: 'none', repeat: -1 }),
-      gsap.to(q(el, '.glow'), { scale: 1.08, duration: 3.2, ease: 'sine.inOut', repeat: -1, yoyo: true, delay: 1.9 }),
       gsap.to(q(el, '.ai-char'), { y: -12, duration: 2.4, ease: 'sine.inOut', repeat: -1, yoyo: true, delay: 1.5 }),
     ];
     return [tl, ...loops];
@@ -237,8 +232,6 @@
     // 1) 아래 검정 글씨 먼저  2) 위 하얀 블럭들  3) 가운데 블럭이 기울어지며 문구가 바뀜
     tl.fromTo(q(el, '.bg-photo'), { scale: 1.1, xPercent: -1.5 }, { scale: 1, xPercent: 0, duration: 3.2, ease: 'power2.out' })
       .from(q(el, '.side-fade'), { opacity: 0, duration: 1.2 }, 0.2)
-      .from(q(el, '.bg3-title'), { opacity: 0, x: 60, duration: 0.9, ease: 'power3.out' }, 0.4)
-      .from(q(el, '.bg3-sub'), { opacity: 0, x: 40, duration: 0.8, ease: 'power3.out' }, 0.75)
       .from(chips, { opacity: 0, y: 30, scale: 0.8, duration: 0.6, ease: 'back.out(2)', stagger: 0.3 }, 1.6)
       .addLabel('morph', 3.4)
       .set(morph, { width: fromW }, 'morph')
@@ -292,9 +285,8 @@
   };
 
   // 제안 2~4 공통: 번호+제목, 부제
-  const headIn = (tl, el, at = 0) => tl
-    .from(q(el, '.p-head'), { opacity: 0, y: 30, duration: 0.8, ease: 'power3.out' }, at)
-    .from(q(el, '.p-sub'), { opacity: 0, y: 24, duration: 0.8, ease: 'power3.out' }, at + 0.2);
+  // (제목·부제는 처음부터 고정)
+  const headIn = (tl) => tl;
 
   intros.prop2 = (el) => {
     const tl = gsap.timeline();
@@ -321,9 +313,8 @@
   intros.prop3 = (el) => {
     const tl = gsap.timeline();
     headIn(tl, el);
-    tl.from(q(el, '.box-manual'), { opacity: 0, x: -60, duration: 0.9, ease: 'power3.out' }, 0.5)
-      .from(q(el, '.box-calm'), { opacity: 0, x: 60, duration: 0.9, ease: 'power3.out' }, 0.65)
-      .from(q(el, '.p3-ill'), { opacity: 0, y: 20, duration: 0.9, ease: 'power2.out', stagger: 0.15 }, 0.9)
+    // 섹션별 배경과 제목은 고정
+    tl.from(q(el, '.p3-ill'), { opacity: 0, y: 20, duration: 0.9, ease: 'power2.out', stagger: 0.15 }, 0.9)
       // 왼쪽: 말풍선이 정신없이 튀어나옴 / 오른쪽: 조용히 떠오름
       .from(q(el, '.box-manual .bub'), { opacity: 0, scale: 0.6, duration: 0.45, ease: 'back.out(3)', stagger: 0.18 }, 1.4)
       .from(q(el, '.box-calm .bub'), { opacity: 0, y: 24, duration: 1.1, ease: 'power2.out', stagger: 0.35 }, 1.9);
@@ -332,8 +323,8 @@
 
   intros.prop4 = (el) => {
     const tl = gsap.timeline();
-    tl.from(q(el, '.p4-asis .p4-label, .p4-asis .p4-title'), { opacity: 0, y: 30, duration: 0.8, ease: 'power3.out', stagger: 0.12 }, 0)
-      .from(q(el, '.p4-tobe .p4-label, .p4-tobe .p4-title'), { opacity: 0, y: 30, duration: 0.8, ease: 'power3.out', stagger: 0.12 }, 0.25)
+    // As is / To be 글은 처음부터 고정
+    tl
       // As is: 알림이 하나씩 계속 나타나 쌓임
       .from(q(el, '.ui'), { opacity: 0, y: 30, duration: 0.5, ease: 'power3.out', stagger: 0.32 }, 0.8)
       // To be: 카드가 부드럽게 나타남
@@ -369,7 +360,7 @@
       d.style.top = (card.offsetTop + d.dataset.fy * card.offsetHeight) + 'px';
     });
     const SWEEP = 1.5;
-    const loop = gsap.timeline({ repeat: -1, repeatDelay: 0, delay: 5.2 });
+    const loop = gsap.timeline({ repeat: -1, repeatDelay: 0, delay: 4.2 });
     loop.fromTo(card, { '--cut': '-8%' }, { '--cut': '100%', duration: SWEEP, ease: 'none' }, 0)
       .to(glow, { opacity: 0, duration: SWEEP, ease: 'power1.in' }, 0);
     bits.forEach((d) => {
@@ -461,8 +452,8 @@
     cards.forEach((c) => { delete c.dataset.off; });
     place(false);
     const tl = gsap.timeline();
-    tl.from(q(el, '.sc-title, .sc-sub'), { opacity: 0, y: 40, duration: 0.8, ease: 'power3.out', stagger: 0.12 }, 0)
-      .from(q(el, '.sc-stage'), { x: 360, opacity: 0, duration: 1.1, ease: 'power3.out' }, 0.3)
+    // 제목·부가설명은 고정
+    tl.from(q(el, '.sc-stage'), { x: 360, opacity: 0, duration: 1.1, ease: 'power3.out' }, 0.3)
       .add(() => { showCap(cur); schedule(); }, 1.0);
     const ctl = {
       kill() {
