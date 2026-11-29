@@ -260,6 +260,33 @@
     return [tl, breathe, reset];
   };
 
+  intros.prop1 = (el) => {
+    const cards = [...q(el, '.pola')];
+    const blocks = q(el, '.prop-block > *');
+    const cx = el.offsetWidth / 2, cy = el.offsetHeight / 2;
+    const rnd = gsap.utils.random;
+    const rot = cards.map((c) => parseFloat(getComputedStyle(c).getPropertyValue('--r')) || 0); // 최종 기울기 (CSS)
+    // 처음엔 가운데에 겹쳐 흩뿌려져 있다가 → 바깥으로 퍼지며 가운데 글이 드러남
+    const start = cards.map((c) => ({
+      x: cx - (c.offsetLeft + c.offsetWidth / 2) + rnd(-260, 260),
+      y: cy - (c.offsetTop + c.offsetHeight / 2) + rnd(-170, 170),
+      rotation: rnd(-28, 28),
+    }));
+    const tl = gsap.timeline();
+    tl.set(cards, { x: (i) => start[i].x, y: (i) => start[i].y, rotation: (i) => start[i].rotation, scale: 1.12, opacity: 0 }, 0)
+      .set(blocks, { opacity: 0, y: 30 }, 0)
+      .to(cards, { opacity: 1, scale: 0.94, duration: 0.55, ease: 'power2.out', stagger: { each: 0.08, from: 'random' } }, 0.1)
+      .addLabel('spread', 1.7)
+      .to(cards, { x: 0, y: 0, rotation: (i) => rot[i], scale: 1, duration: 1.7, ease: 'power3.inOut', stagger: { each: 0.05, from: 'random' } }, 'spread')
+      .to(blocks, { opacity: 1, y: 0, duration: 0.9, ease: 'power3.out', stagger: 0.1 }, 'spread+=0.7');
+    // 다 퍼진 뒤엔 사진들이 바람에 흔들리듯 살짝 떠다님
+    const drift = cards.map((c, i) => gsap.to(c, {
+      y: rnd(-14, 14) || 8, rotation: rot[i] + rnd(-2, 2), duration: rnd(3.2, 5.2),
+      ease: 'sine.inOut', repeat: -1, yoyo: true, delay: 3.8 + i * 0.12,
+    }));
+    return [tl, ...drift];
+  };
+
   function enter(el) {
     const name = el && el.dataset.slide;
     if (!name || !intros[name]) return;

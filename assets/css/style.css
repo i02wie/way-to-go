@@ -196,6 +196,33 @@ img { display: block; max-width: none; }
 .bg3-title { right: 128px; top: 866px; text-align: right; }
 .bg3-sub { right: 128px; top: 1080px; text-align: right; white-space: nowrap; font: 600 40px/1.4 var(--f-pre); letter-spacing: -1.6px; color: var(--black); }
 
+/* ---------- 제안-1: 폴라로이드 + adaptive / frictionless ---------- */
+.s-prop1 { background: #fff; }
+.s-prop1 .pola-field { left: 0; top: 0; width: 100%; height: 100%; pointer-events: none; }
+.pola {
+  position: absolute; width: 340px; height: auto; transform: rotate(var(--r, 0deg));
+  box-shadow: 0 14px 34px rgba(0,0,0,.10), 0 2px 6px rgba(0,0,0,.06); will-change: transform;
+}
+.pola:nth-child(1)  { left: 40px;   top: 70px;   --r: -9deg; }
+.pola:nth-child(2)  { left: 395px;  top: 150px;  --r: 6deg; }
+.pola:nth-child(3)  { left: 110px;  top: 560px;  --r: 4deg; }
+.pola:nth-child(4)  { left: 390px;  top: 880px;  --r: -7deg; }
+.pola:nth-child(5)  { left: 50px;   top: 1080px; --r: 8deg; }
+.pola:nth-child(6)  { left: 1750px; top: 50px;   --r: 8deg; }
+.pola:nth-child(7)  { left: 1410px; top: 140px;  --r: -6deg; }
+.pola:nth-child(8)  { left: 1770px; top: 530px;  --r: -4deg; }
+.pola:nth-child(9)  { left: 1400px; top: 870px;  --r: 7deg; }
+.pola:nth-child(10) { left: 1740px; top: 1060px; --r: -8deg; }
+.prop-block { left: 1070px; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; text-align: center; }
+.pb1 { top: 209px; }
+.pb2 { top: 744px; }
+.num-pill {
+  display: inline-block; min-width: 114px; padding: 10px 48px; border-radius: 100px; background: var(--green);
+  font: 600 48px/67px var(--f-outfit); color: var(--black); box-sizing: border-box; text-align: center;
+}
+.prop-word { margin-top: 12px; font: 400 140px/1.4 var(--f-outfit); letter-spacing: -5.6px; color: var(--black); white-space: nowrap; }
+.prop-sub { margin-top: 8px; font: 600 40px/1.4 var(--f-pre); letter-spacing: -1.6px; color: var(--grey-dark2); white-space: nowrap; }
+
 /* =================================================================
    세로 화면 (휴대폰, 세로로 세운 스탠바이미)
    폭 780px 기준으로 배치하고, 스크립트가 화면 폭에 맞게 zoom 합니다.
@@ -362,3 +389,23 @@ html[lang="en"]:not(.m) .s-bg3 .c2 { left: 1400px !important; }
 html[lang="en"]:not(.m) .s-bg3 .c3 { left: 1638px !important; }
 html:not(.m) .s-bg3.is-morphed .c3 { left: 1668px !important; }
 html[lang="en"]:not(.m) .s-bg3.is-morphed .c3 { left: 1706px !important; }
+
+/* 제안-1 세로 화면: 글은 가운데에 쌓고, 폴라로이드는 위아래로 흩어짐 */
+.m .s-prop1 { display: flex; flex-direction: column; align-items: center; gap: 110px; padding: 400px 32px 420px; }
+.m .s-prop1 .pola-field { position: absolute; left: 0 !important; top: 0 !important; width: 100%; height: 100%; }
+.m .s-prop1 .prop-block { transform: none; }
+.m .pola { width: 170px; }
+.m .pola:nth-child(1)  { left: -24px; top: 60px; }
+.m .pola:nth-child(2)  { left: 130px; top: 120px; }
+.m .pola:nth-child(3)  { left: 300px; top: 50px; }
+.m .pola:nth-child(4)  { left: 470px; top: 115px; }
+.m .pola:nth-child(5)  { left: 630px; top: 55px; }
+.m .pola:nth-child(n+6) { top: auto; }
+.m .pola:nth-child(6)  { left: -20px; bottom: 120px; }
+.m .pola:nth-child(7)  { left: 140px; bottom: 60px; }
+.m .pola:nth-child(8)  { left: 305px; bottom: 130px; }
+.m .pola:nth-child(9)  { left: 465px; bottom: 55px; }
+.m .pola:nth-child(10) { left: 625px; bottom: 115px; }
+.m .num-pill { min-width: 90px; padding: 6px 36px; font-size: 38px; line-height: 54px; }
+.m .prop-word { font-size: 112px; letter-spacing: -4.5px; }
+.m .prop-sub { font-size: 34px; letter-spacing: -1.3px; }

@@ -57,6 +57,9 @@
     b3sub: 'It’s not about AI helping less.<br>It’s about changing how it helps,<br>so it knows when to step back in our moments.',
     altGlasses: 'A person adjusting their glasses, lost in thought',
 
+    p1a: 'Moving in tune with the moment',
+    p1b: 'Acting on its own, without the fuss',
+
     ph3: 'Proposal · Design in progress',
     ph4: 'Scenarios · Design in progress',
     ph5: 'Value · Design in progress',
