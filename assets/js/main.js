@@ -1,0 +1,278 @@
+/* way to go — 화면 전환과 애니메이션 */
+(() => {
+  const STAGE_W = 2560, STAGE_H = 1440, CONTENT_W = 2140;
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const stage = document.getElementById('stage');
+  const viewport = document.getElementById('viewport');
+  const panels = [...document.querySelectorAll('.panel')];
+  const tabs = [...document.querySelectorAll('.tab')];
+
+  /* ---------- 화면 모드: 가로 = 2560×1440 무대, 세로 = 위아래 스크롤 ---------- */
+  const MOBILE_W = 780; // 세로 화면은 폭 780px 기준으로 만들고 화면 폭에 맞게 확대/축소
+  const isPortrait = () => window.innerHeight > window.innerWidth;
+  const MOBILE = isPortrait();
+  document.documentElement.classList.toggle('m', MOBILE);
+
+  function fit() {
+    if (MOBILE) {
+      const z = window.innerWidth / MOBILE_W;
+      stage.style.zoom = z;
+      stage.style.setProperty('--screen-h', `${window.innerHeight / z}px`);
+      return;
+    }
+    const s = Math.min(window.innerWidth / STAGE_W, window.innerHeight / STAGE_H);
+    stage.style.transform = `scale(${s}) translate(-50%, -50%)`;
+  }
+  let lastW = window.innerWidth;
+  window.addEventListener('resize', () => {
+    if (isPortrait() !== MOBILE) { location.reload(); return; }
+    if (MOBILE && window.innerWidth === lastW) return; // 휴대폰 주소창 높이 변화는 무시
+    lastW = window.innerWidth;
+    fit();
+  });
+  fit();
+
+  /* ---------- 슬라이드 순서 (섹션, 하위 페이지) ---------- */
+  const order = [];
+  panels.forEach((p) => {
+    const sec = +p.dataset.sec;
+    const n = p.querySelectorAll('.slide').length;
+    for (let i = 0; i < n; i++) order.push({ sec, sub: i });
+  });
+
+  // 점 표시 만들기
+  panels.forEach((p) => {
+    const dots = p.querySelector('.dots');
+    if (!dots) return;
+    const sec = +p.dataset.sec;
+    for (let i = 0; i < +dots.dataset.count; i++) {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.setAttribute('aria-label', `${i + 1}번째 페이지`);
+      b.addEventListener('click', () => go(order.findIndex((o) => o.sec === sec && o.sub === i)));
+      dots.appendChild(b);
+    }
+  });
+
+  let pos = 0;
+  let busy = false;
+  let current = { sec: 0, sub: 0 };
+
+  function setTabs(sec) {
+    tabs.forEach((t) => {
+      const s = +t.dataset.sec;
+      t.classList.toggle('is-left', s <= sec);
+      t.classList.toggle('is-current', s === sec);
+      t.setAttribute('aria-current', s === sec ? 'true' : 'false');
+    });
+  }
+  function setDots(sec, sub) {
+    const dots = panels[sec].querySelector('.dots');
+    if (!dots) return;
+    [...dots.children].forEach((d, i) => d.classList.toggle('is-active', i === sub));
+  }
+  function slideEl(sec, sub) {
+    return panels[sec].querySelectorAll('.slide')[sub];
+  }
+
+  /* ---------- 이동 ---------- */
+  function go(target) {
+    if (target < 0 || target >= order.length || target === pos || busy) return;
+    const from = order[pos];
+    const to = order[target];
+    busy = true;
+    leave(slideEl(from.sec, from.sub));
+
+    const dur = reduceMotion ? 0 : 1.0;
+    const tl = gsap.timeline({ onComplete: () => { busy = false; } });
+
+    if (from.sec !== to.sec) {
+      const track = panels[to.sec].querySelector('.track');
+      gsap.set(track, { x: -to.sub * CONTENT_W });
+      setTabs(to.sec);
+      tl.to(panels[from.sec], { width: 0, duration: dur, ease: 'power3.inOut' }, 0)
+        .fromTo(panels[to.sec], { width: 0 }, { width: CONTENT_W, duration: dur, ease: 'power3.inOut' }, 0);
+    } else {
+      const track = panels[to.sec].querySelector('.track');
+      tl.to(track, { x: -to.sub * CONTENT_W, duration: reduceMotion ? 0 : 0.9, ease: 'power3.inOut' }, 0);
+    }
+    setDots(to.sec, to.sub);
+    tl.add(() => enter(slideEl(to.sec, to.sub)), reduceMotion ? 0 : dur * 0.45);
+
+    pos = target;
+    current = to;
+    try { history.replaceState(null, '', `#${to.sec}-${to.sub + 1}`); } catch (e) { /* 무시 */ }
+  }
+  const next = () => go(pos + 1);
+  const prev = () => go(pos - 1);
+
+  /* ---------- 입력: 키보드 / 휠 / 스와이프 / 클릭 ---------- */
+  window.addEventListener('keydown', (e) => {
+    if (MOBILE) return;
+    if (['ArrowRight', 'ArrowDown', 'PageDown', ' ', 'Enter'].includes(e.key) && !(e.key === 'Enter' && e.target.closest('button'))) { e.preventDefault(); next(); }
+    else if (['ArrowLeft', 'ArrowUp', 'PageUp', 'Backspace'].includes(e.key)) { e.preventDefault(); prev(); }
+    else if (e.key === 'Home') go(0);
+    else if (e.key === 'End') go(order.length - 1);
+  });
+
+  let wheelLock = 0;
+  viewport.addEventListener('wheel', (e) => {
+    if (MOBILE) return;
+    e.preventDefault();
+    const d = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
+    if (Math.abs(d) < 12) return;
+    const now = Date.now();
+    if (now < wheelLock) return;
+    wheelLock = now + 1100;
+    d > 0 ? next() : prev();
+  }, { passive: false });
+
+  let sx = 0, sy = 0, tracking = false;
+  viewport.addEventListener('pointerdown', (e) => { sx = e.clientX; sy = e.clientY; tracking = true; });
+  viewport.addEventListener('pointerup', (e) => {
+    if (!tracking || MOBILE) return;
+    tracking = false;
+    const dx = e.clientX - sx, dy = e.clientY - sy;
+    const min = Math.min(window.innerWidth, window.innerHeight) * 0.06;
+    if (Math.max(Math.abs(dx), Math.abs(dy)) < min) return;
+    const d = Math.abs(dx) > Math.abs(dy) ? dx : dy;
+    d < 0 ? next() : prev();
+  });
+  viewport.addEventListener('pointercancel', () => { tracking = false; });
+
+  tabs.forEach((t) => t.addEventListener('click', () => {
+    if (MOBILE) return;
+    go(order.findIndex((o) => o.sec === +t.dataset.sec && o.sub === 0));
+  }));
+  document.querySelectorAll('[data-action="next"]').forEach((b) => b.addEventListener('click', next));
+
+  /* ---------- 페이지별 등장 애니메이션 ---------- */
+  const q = (root, sel) => root.querySelectorAll(sel);
+  const running = new Map();
+  let marquee = null;
+
+  const intros = {
+    cover(el) {
+      const tl = gsap.timeline();
+      tl.from(q(el, '.wtg-letter'), { yPercent: 110, opacity: 0, duration: 1.1, ease: 'power4.out', stagger: 0.08 })
+        .from(q(el, '.chip'), { opacity: 0, y: 40, scale: 0.85, duration: 0.7, ease: 'back.out(2)', stagger: 0.14 }, 0.35)
+        .from(q(el, '.lang, .next-hint'), { opacity: 0, y: -20, duration: 0.6, ease: 'power2.out', stagger: 0.1 }, 0.6);
+      const nudge = gsap.to(q(el, '.next-arrow'), { x: 16, duration: 0.8, ease: 'sine.inOut', repeat: -1, yoyo: true, delay: 1.4 });
+      return [tl, nudge];
+    },
+    intro1(el) {
+      const tl = gsap.timeline();
+      tl.fromTo(q(el, '.bg-photo'), { scale: 1.12 }, { scale: 1, duration: 3, ease: 'power2.out' })
+        .from(q(el, '.kicker, .hero-title'), { opacity: 0, y: 40, duration: 0.8, ease: 'power3.out', stagger: 0.15 }, 0.3)
+        .from(q(el, '.chip'), { opacity: 0, y: 30, scale: 0.8, duration: 0.6, ease: 'back.out(2)', stagger: 0.22 }, 0.9);
+      return [tl];
+    },
+    intro2(el) {
+      const tl = gsap.timeline();
+      const count = el.querySelector('.count');
+      const num = { v: 0 };
+      tl.from(q(el, '.title, .subtitle'), { opacity: 0, y: 40, duration: 0.8, ease: 'power3.out', stagger: 0.15 })
+        .from(q(el, '.card'), { opacity: 0, y: 80, duration: 0.8, ease: 'power3.out', stagger: 0.14 }, 0.25)
+        .from(q(el, '.news'), { opacity: 0, y: 60, rotate: (i) => [-4, 3, -2][i], duration: 0.7, ease: 'back.out(1.6)', stagger: 0.15 }, 0.7)
+        .from(q(el, '.bar'), { scaleY: 0, duration: 1.0, ease: 'power3.out', stagger: 0.25 }, 0.8)
+        .from(q(el, '.chart-line-clip'), { clipPath: 'inset(0 100% 0 0)', duration: 0.9, ease: 'power2.inOut' }, 1.4)
+        .from(q(el, '.bar-dot'), { scale: 0, duration: 0.4, ease: 'back.out(3)' }, 2.0)
+        .from(q(el, '.percent'), { opacity: 0, scale: 0.6, duration: 0.5, ease: 'back.out(2.5)' }, 1.5)
+        .to(num, { v: 449, duration: 1.2, ease: 'power2.out', onUpdate: () => { count.textContent = '+' + Math.round(num.v); } }, 1.5)
+        .from(q(el, '.quote'), { opacity: 0, x: 60, duration: 0.7, ease: 'power3.out', stagger: 0.18 }, 0.8);
+      return [tl];
+    },
+    bg1(el) {
+      const tl = gsap.timeline();
+      tl.from(q(el, '.title, .subtitle'), { opacity: 0, y: 40, duration: 0.8, ease: 'power3.out', stagger: 0.15 })
+        .from(q(el, '.bubble'), { opacity: 0, scale: 0.7, transformOrigin: '0% 100%', duration: 0.7, ease: 'back.out(1.8)', stagger: 0.35 }, 0.4)
+        .from(q(el, '.bubble .hl'), { scaleX: 0, duration: 0.7, ease: 'power2.inOut', stagger: 0.35 }, 0.9)
+        .from(q(el, '.film'), { opacity: 0, duration: 0.8 }, 0.2);
+      if (!marquee && !reduceMotion) {
+        marquee = gsap.to(el.querySelector('.film-row'), { x: -2970, duration: 60, ease: 'none', repeat: -1 });
+      }
+      marquee && marquee.play();
+      return [tl];
+    },
+  };
+
+  function enter(el) {
+    const name = el && el.dataset.slide;
+    if (!name || !intros[name]) return;
+    const anims = intros[name](el);
+    running.set(el, anims);
+  }
+  function leave(el) {
+    const anims = running.get(el);
+    if (!anims) return;
+    running.delete(el);
+    // 화면에서 사라진 뒤 초기화해서, 다시 들어오면 처음부터 재생
+    gsap.delayedCall(reduceMotion ? 0 : 1.0, () => anims.forEach((a) => a.revert ? a.revert() : a.kill()));
+    if (el.dataset.slide === 'bg1' && marquee) gsap.delayedCall(1.0, () => marquee.pause());
+  }
+
+  /* ---------- 시작 ---------- */
+  /* ---------- 세로 화면: 위아래 스크롤 + 상단 섹션 메뉴 ---------- */
+  function startMobile() {
+    gsap.set(panels, { clearProps: 'width' });
+    const nav = document.createElement('nav');
+    nav.className = 'm-nav';
+    nav.setAttribute('aria-label', '섹션');
+    tabs.forEach((t) => {
+      const sec = +t.dataset.sec;
+      const a = document.createElement('a');
+      a.href = '#';
+      a.dataset.sec = sec;
+      a.innerHTML = t.innerHTML;
+      a.addEventListener('click', (e) => {
+        e.preventDefault();
+        const y = panels[sec].getBoundingClientRect().top + window.scrollY - nav.getBoundingClientRect().height;
+        window.scrollTo({ top: y, behavior: reduceMotion ? 'auto' : 'smooth' });
+      });
+      nav.appendChild(a);
+    });
+    stage.insertBefore(nav, stage.firstChild);
+    const links = [...nav.children];
+
+    // 지금 보고 있는 섹션 표시
+    const secObs = new IntersectionObserver((entries) => {
+      entries.forEach((en) => {
+        if (!en.isIntersecting) return;
+        const sec = +en.target.dataset.sec;
+        links.forEach((l) => l.classList.toggle('is-current', +l.dataset.sec === sec));
+      });
+    }, { rootMargin: '-45% 0px -50% 0px' });
+    panels.forEach((p) => secObs.observe(p));
+
+    // 화면에 들어오면 등장 애니메이션 (한 번만)
+    const slideObs = new IntersectionObserver((entries) => {
+      entries.forEach((en) => {
+        if (!en.isIntersecting) return;
+        slideObs.unobserve(en.target);
+        enter(en.target);
+      });
+    }, { threshold: 0.25 });
+    document.querySelectorAll('.slide[data-slide]').forEach((el) => slideObs.observe(el));
+  }
+
+  function start() {
+    if (MOBILE) { startMobile(); return; }
+    const m = location.hash.match(/^#(\d)-(\d)$/);
+    let startPos = 0;
+    if (m) {
+      const idx = order.findIndex((o) => o.sec === +m[1] && o.sub === +m[2] - 1);
+      if (idx > 0) startPos = idx;
+    }
+    pos = startPos;
+    current = order[pos];
+    panels.forEach((p, i) => p.classList.toggle('is-open', i === current.sec));
+    gsap.set(panels, { width: (i) => (i === current.sec ? CONTENT_W : 0) });
+    gsap.set(panels[current.sec].querySelector('.track'), { x: -current.sub * CONTENT_W });
+    setTabs(current.sec);
+    setDots(current.sec, current.sub);
+    enter(slideEl(current.sec, current.sub));
+  }
+  if (document.fonts && document.fonts.ready) {
+    Promise.race([document.fonts.ready, new Promise((r) => setTimeout(r, 1500))]).then(start);
+  } else start();
+})();
