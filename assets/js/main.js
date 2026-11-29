@@ -219,6 +219,18 @@
     return [tl, ...loops];
   };
 
+  intros.bg3 = (el) => {
+    const tl = gsap.timeline();
+    tl.fromTo(q(el, '.bg-photo'), { scale: 1.1, xPercent: -1.5 }, { scale: 1, xPercent: 0, duration: 3.2, ease: 'power2.out' })
+      .from(q(el, '.side-fade'), { opacity: 0, duration: 1.2 }, 0.4)
+      .from(q(el, '.chip'), { opacity: 0, y: 30, scale: 0.8, duration: 0.6, ease: 'back.out(2)', stagger: 0.35 }, 0.6)
+      .from(q(el, '.bg3-title'), { opacity: 0, x: 60, duration: 0.9, ease: 'power3.out' }, 1.5)
+      .from(q(el, '.bg3-sub'), { opacity: 0, x: 40, duration: 0.8, ease: 'power3.out' }, 1.8);
+    // 사진이 아주 천천히 다가왔다 멀어짐
+    const breathe = gsap.to(q(el, '.bg-photo img'), { scale: 1.04, duration: 9, ease: 'sine.inOut', repeat: -1, yoyo: true, delay: 3.2 });
+    return [tl, breathe];
+  };
+
   function enter(el) {
     const name = el && el.dataset.slide;
     if (!name || !intros[name]) return;
