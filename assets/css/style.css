@@ -372,7 +372,7 @@ html[lang="en"] .calm-card { font-size: 40px; }
 
 /* 상단 섹션 메뉴 */
 .m-nav {
-  position: fixed; left: 0; top: 0; width: 780px; z-index: 20; display: flex; height: 72px;
+  position: fixed; left: 0; top: 0; width: 780px; z-index: 100; display: flex; height: 72px;
   background: var(--white); border-bottom: 3px solid var(--black);
 }
 .m-nav a {
