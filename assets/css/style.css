@@ -359,7 +359,7 @@ html[lang="en"] .calm-card { font-size: 40px; }
 .m body { background: var(--white); }
 .m .rotate-hint { display: none !important; }
 .m .viewport { position: static; overflow: visible; touch-action: auto; user-select: auto; -webkit-user-select: auto; }
-.m .stage { position: relative; left: 0; top: 0; width: 780px; height: auto; transform: none; overflow: visible; }
+.m .stage { position: relative; left: 0; top: 0; width: 780px; height: auto; transform: none; overflow: visible; padding-top: 72px; }
 .m .strip { display: block; width: auto; height: auto; }
 .m .tab, .m .dots, .m .next-hint { display: none; }
 .m .panel, .m .panel.is-open { width: auto !important; height: auto; overflow: visible; }
@@ -372,7 +372,7 @@ html[lang="en"] .calm-card { font-size: 40px; }
 
 /* 상단 섹션 메뉴 */
 .m-nav {
-  position: sticky; top: 0; z-index: 20; display: flex; height: 96px;
+  position: fixed; left: 0; top: 0; width: 780px; z-index: 20; display: flex; height: 72px;
   background: var(--white); border-bottom: 3px solid var(--black);
 }
 .m-nav a {
@@ -383,51 +383,59 @@ html[lang="en"] .calm-card { font-size: 40px; }
 .m-nav a:first-child { border-left: 0; }
 .m-nav a.is-current { background: var(--green); }
 .m-nav .num {
-  flex: none; width: 36px; height: 36px; border-radius: 50%; background: var(--black); color: var(--white);
-  font: 500 22px/36px var(--f-outfit); text-align: center;
+  flex: none; width: 28px; height: 28px; border-radius: 50%; background: var(--black); color: var(--white);
+  font: 500 18px/28px var(--f-outfit); text-align: center;
 }
 .m-nav a.is-current .num { color: var(--green); }
 .m-nav .label { font: 600 26px/1 var(--f-asta); letter-spacing: -0.8px; white-space: nowrap; }
 
 /* 표지 */
 .m .s-cover {
-  min-height: calc(var(--screen-h, 1500px) - 96px);
+  min-height: calc(var(--screen-h, 1500px) - 72px);
   display: flex; flex-direction: column; justify-content: flex-end; align-items: flex-start;
   gap: 16px; padding: 180px 40px 64px;
 }
 .m .s-cover .lang { position: absolute; left: 40px !important; top: 40px !important; }
 .m .s-cover .chip { font-size: 54px; }
 .m .s-cover .chip-rot { width: auto !important; height: auto !important; margin: 12px 0 12px 260px; }
-.m .s-cover > .chip:nth-of-type(2) { margin-left: 150px; }
+.m .s-cover > .chip:nth-of-type(2) { align-self: flex-end; }
 .m .waytogo { width: 100%; height: auto; margin-top: 56px; }
 .m .waytogo svg { height: auto; }
 
 /* 개요-1 */
-.m .s-intro1 {
-  min-height: 1240px; display: flex; flex-wrap: wrap; align-content: flex-end; gap: 16px 14px;
-  padding: 0 40px 72px;
-}
+.m .s-intro1 { height: 1253px; }
 .m .s-intro1 .bg-photo, .m .s-intro1 .top-fade, .m .s-intro1 .kicker, .m .s-intro1 .hero-title { position: absolute; }
 .m .s-intro1 .bg-photo { left: 0 !important; top: 0 !important; width: 100%; height: 100%; }
-.m .s-intro1 .bg-photo img { object-position: 54% 50%; }
+.m .s-intro1 .bg-photo img { object-position: 47% 50%; }
 .m .s-intro1 .top-fade { left: 0 !important; top: 0 !important; width: 100%; height: 520px; }
-.m .s-intro1 .kicker { left: 50% !important; top: 72px !important; font-size: 40px; }
-.m .s-intro1 .hero-title { left: 50% !important; top: 126px !important; font-size: 64px; }
-.m .s-intro1 .chip { font-size: 46px; }
+.m .s-intro1 .kicker { left: 50% !important; top: 84px !important; font-size: 40px; line-height: 52px; letter-spacing: -1.92px; }
+.m .s-intro1 .hero-title { left: 50% !important; top: 138px !important; font-size: 54px; line-height: 72px; letter-spacing: -3.5px; }
+.m .s-intro1 .chip { position: absolute; font-size: 46px; }
+.m .s-intro1 [data-i18n="i1"] { left: 48px !important; top: 850px !important; }
+.m .s-intro1 [data-i18n="i2"] { left: 284px !important; top: 898px !important; }
+.m .s-intro1 [data-i18n="i3"] { left: 174px !important; top: 1031px !important; }
+.m .s-intro1 [data-i18n="i4"] { left: 495px !important; top: 1003px !important; }
+.m .s-intro1 [data-i18n="i5"] { left: 364px !important; top: 1106px !important; }
 
 /* 개요-2 */
-.m .s-intro2, .m .s-bg1 { display: flex; flex-direction: column; gap: 32px; padding: 80px 40px 96px; }
-.m .s-intro2 .subtitle { margin-bottom: 24px; }
-.m .s-intro2 .card { align-self: center; flex: none; }
+.m .panel-inner { overflow-x: clip; }
+.m .s-intro2 .title, .m .s-bg1 .title { font-size: 54px; line-height: 70px; letter-spacing: -3px; text-wrap: wrap; }
+.m .s-intro2 .subtitle, .m .s-bg1 .subtitle { margin-top: 24px; font-size: 26px; line-height: 38px; letter-spacing: -1.2px; }
+/* 개요-2: 카드 3장을 가로로 나란히, 가운데 카드가 화면 가운데 */
+.m .s-intro2 { display: grid; grid-template-columns: repeat(3, 596px); column-gap: 24px; align-items: start; width: 1836px; margin-left: -528px; padding: 84px 0 132px; }
+.m .s-intro2 .title, .m .s-intro2 .subtitle { grid-column: 1 / -1; margin-left: 576px; max-width: 684px; }
+.m .s-intro2 .card { margin-top: 72px; }
+.m .s-intro2 .card-title { font-size: 32px; letter-spacing: -1.4px; }
+.m .s-bg1 { display: flex; flex-direction: column; padding: 84px 48px 52px; }
 
 /* 배경-1 */
 .m .bubble { width: auto !important; height: auto; padding: 32px 40px; }
-.m .bubble:nth-of-type(1) { margin: 24px 0 0 60px; }
-.m .bubble:nth-of-type(2) { margin-right: 40px; }
+.m .bubble:nth-of-type(1) { margin: 72px 0 0 60px; }
+.m .bubble:nth-of-type(2) { margin: 24px 24px 0 0; }
 .m .bubble .hl { display: none; }
-.m .bubble p { position: relative; left: 0; top: 0; white-space: normal; font-size: 34px; }
+.m .bubble p { position: relative; left: 0; top: 0; white-space: normal; font-size: 30px; line-height: 42px; }
 .m .bubble p b { background: linear-gradient(transparent 58%, var(--dot) 58%, var(--dot) 92%, transparent 92%); }
-.m .film { width: auto; height: 560px; margin: 32px -40px 0; flex: none; }
+.m .film { width: auto; height: 560px; margin: 88px -48px 0; flex: none; }
 .m .film-row { left: -402px !important; }
 
 /* 준비 중 */
@@ -606,3 +614,8 @@ html[lang="en"] .sc-cap[data-i="2"] { left: 875px; }
 html[lang="en"] .sc-cap[data-i="3"] { left: 736px; }
 html[lang="en"] .sc-cap[data-i="4"] { left: 730px; }
 html[lang="en"] .sc-cap[data-i="5"] { left: 854px; }
+/* 영어 휴대폰: 개요-1 키워드 칩 위치 */
+html.m[lang="en"] .s-intro1 [data-i18n="i2"] { left: 340px !important; top: 898px !important; }
+html.m[lang="en"] .s-intro1 [data-i18n="i3"] { left: 110px !important; top: 1000px !important; }
+html.m[lang="en"] .s-intro1 [data-i18n="i4"] { left: 400px !important; top: 1040px !important; }
+html.m[lang="en"] .s-intro1 [data-i18n="i5"] { left: 250px !important; top: 1120px !important; }
