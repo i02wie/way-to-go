@@ -292,6 +292,13 @@
       // 3) 슬로건은 퍼질 때 같이 사라지고, 위아래 글이 나타남
       .to(slogan, { opacity: 0, scale: 1.12, filter: 'blur(8px)', duration: 0.7, ease: 'power2.in' }, 'spread')
       .fromTo(blocks, { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.8, ease: 'power3.out', stagger: 0.08 }, 'spread+=0.5');
+    // 세로 화면: 사진이 쌓인 뒤엔 스크롤 방향이 정함 (아래로 → 퍼짐, 위로 → 다시 모임)
+    if (MOBILE) {
+      tl.addPause('spread');
+      el._p1 = tl;
+      const reset = { revert: () => { el._p1 = null; } };
+      return [tl, reset];
+    }
     return [tl];
   };
 
@@ -332,14 +339,30 @@
     return [tl];
   };
 
+  // As is 알림창: 저마다 다른 방향에서 살짝 등장 (서로 별개의 알림처럼 보이게)
+  const UI_IN = {
+    'ui-msg':     { x: -48, y: 0,  rotation: 0,  scale: 1,    ease: 'power3.out' },
+    'ui-weather': { x: 48,  y: 0,  rotation: 0,  scale: 1,    ease: 'power3.out' },
+    'ui-pin':     { x: 0,   y: 0,  rotation: 0,  scale: 0.88, ease: 'power2.out' },
+    'ui-shop':    { x: -32, y: 24, rotation: -3, scale: 1,    ease: 'power3.out' },
+    'ui-news':    { x: 0,   y: 44, rotation: 0,  scale: 1,    ease: 'power3.out' },
+  };
+  const uiIn = (u) => UI_IN[[...u.classList].find((c) => UI_IN[c])] || { x: 0, y: 30, rotation: 0, scale: 1, ease: 'power3.out' };
+  // 등장 순서와 간격도 일부러 불규칙하게
+  const UI_ORDER = [['ui-msg', 0.8], ['ui-weather', 1.4], ['ui-pin', 2.0], ['ui-shop', 2.6], ['ui-news', 3.2]];
+
   intros.prop4 = (el) => {
     const tl = gsap.timeline();
     // As is / To be 글은 처음부터 고정
+    // As is: 알림이 하나씩, 저마다 다른 방향에서 나타나 쌓임
+    if (!MOBILE) UI_ORDER.forEach(([c, t]) => {
+      const u = el.querySelector('.' + c); if (!u) return;
+      const v = uiIn(u);
+      tl.from(u, { opacity: 0, x: v.x, y: v.y, rotation: v.rotation, scale: v.scale, duration: 0.6, ease: v.ease }, t);
+    });
     tl
-      // As is: 알림이 하나씩 계속 나타나 쌓임
-      .from(MOBILE ? [] : q(el, '.ui'), { opacity: 0, y: 30, duration: 0.5, ease: 'power3.out', stagger: 0.32 }, 0.8)
       // To be: 카드가 부드럽게 나타남
-      .from(q(el, '.calm-card, .calm-glow'), { opacity: 0, scale: 0.94, duration: 1.0, ease: 'power2.out' }, 2.6);
+      .from(q(el, '.calm-card, .calm-glow'), { opacity: 0, scale: 0.94, duration: 1.0, ease: 'power2.out' }, 3.6);
 
     // 반복: 오른쪽부터 가루처럼 파사삭 부서져 사라졌다가 다시 나타남
     const card = el.querySelector('.calm-card');
@@ -371,7 +394,7 @@
       d.style.top = (card.offsetTop + d.dataset.fy * card.offsetHeight) + 'px';
     });
     const SWEEP = 1.5;
-    const loop = gsap.timeline({ repeat: -1, repeatDelay: 0, delay: 4.2 });
+    const loop = gsap.timeline({ repeat: -1, repeatDelay: 0, delay: 5.2 });
     loop.fromTo(card, { '--cut': '-8%' }, { '--cut': '100%', duration: SWEEP, ease: 'none' }, 0)
       .to(glow, { opacity: 0, duration: SWEEP, ease: 'power1.in' }, 0);
     bits.forEach((d) => {
@@ -570,8 +593,8 @@
       bg3._morphTl = t;
     };
     // 제안-4 As is 알림: 화면에 들어오면 나타나고, 벗어나면 사라짐
-    const uis = [...document.querySelectorAll('.s-prop4 .ui')];
-    uis.forEach((u) => gsap.set(u, { opacity: 0, y: 30 }));
+    const uis = UI_ORDER.map(([c]) => document.querySelector('.s-prop4 .' + c)).filter(Boolean);
+    uis.forEach((u) => { const v = uiIn(u); gsap.set(u, { opacity: 0, x: v.x, y: v.y, rotation: v.rotation, scale: v.scale }); });
     let lastY = window.scrollY;
     const onScroll = () => {
       const y = window.scrollY, dir = y > lastY ? 1 : y < lastY ? -1 : 0;
@@ -581,12 +604,27 @@
         const r = bg3.getBoundingClientRect();
         if (r.bottom > 0 && r.top < vh) setMorph(dir > 0);
       }
-      uis.forEach((u) => {
+      const p1 = document.querySelector('.s-prop1');
+      if (p1 && dir && p1._p1) {
+        const r = p1.getBoundingClientRect(), tl = p1._p1, at = tl.labels.spread;
+        if (r.bottom > 0 && r.top < vh && tl.time() >= at - 0.01) {
+          if (dir > 0 && tl.time() < tl.duration() && (tl.paused() || tl.reversed() || p1._p1back)) {
+            p1._p1back && p1._p1back.kill(); p1._p1back = null; tl.play();
+          } else if (dir < 0 && tl.time() > at + 0.01 && !p1._p1back) {
+            tl.pause(); p1._p1back = tl.tweenTo(at, { duration: Math.min(1.2, tl.time() - at), ease: 'power2.inOut', onComplete: () => { p1._p1back = null; } });
+          }
+        }
+      }
+      let k = 0; // 한꺼번에 보이게 되면 하나씩 차례로
+      uis.forEach((u, i) => {
         const r = u.getBoundingClientRect();
         const show = r.top < vh * 0.82 && r.bottom > vh * 0.12;
         if (u._shown === show) return;
         u._shown = show;
-        gsap.to(u, { opacity: show ? 1 : 0, y: show ? 0 : (r.top >= vh * 0.82 ? 30 : -30), duration: show ? 0.5 : 0.35, ease: show ? 'power3.out' : 'power2.in', overwrite: true });
+        const v = uiIn(u);
+        gsap.to(u, show
+          ? { opacity: 1, x: 0, y: 0, rotation: 0, scale: 1, duration: 0.6, ease: v.ease, delay: (k++) * 0.4, overwrite: true }
+          : { opacity: 0, x: v.x * 0.6, y: v.y * 0.6, rotation: v.rotation, scale: v.scale, duration: 0.35, ease: 'power2.in', overwrite: true });
       });
     };
     window.addEventListener('scroll', onScroll, { passive: true });

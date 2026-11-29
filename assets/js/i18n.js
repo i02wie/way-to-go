@@ -110,7 +110,7 @@
     sc5a: 'Greeting', sc5b: 'a long-awaited friend',
     sc6a: 'Looking up', sc6b: 'at the rain',
     vT: 'Life with AI is becoming the norm, <br>but the moment should still belong to people.',
-    vB: 'Not switching off, but folding, fading, and blending away. <br>way to go designs how AI steps back, so people can keep their moments. <br>Starting with AR glasses, it can extend to any device with AI.',
+    vB: 'Not switching off, but folding, fading, and blending away. <br>way to go designs how AI steps back, so people can keep their moments. <span class="pgap"></span>Starting with AR glasses, it can extend to any device with AI.',
     altValue: 'A person with eyes closed, feeling the breeze in the sunlight',
     home: 'Back to start',
     ph4: 'Scenarios · Design in progress',
