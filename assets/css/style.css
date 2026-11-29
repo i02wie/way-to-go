@@ -186,6 +186,13 @@ img { display: block; max-width: none; }
 .s-bg3 .bg-photo { left: 0; top: 0; width: 2140px; height: 1440px; }
 .s-bg3 .side-fade { left: 1282px; top: 0; width: 858px; height: 1440px; background: linear-gradient(to left, rgba(255,255,255,.2), rgba(255,255,255,0)); }
 .chip-grey { background: var(--grey-light1); }
+/* "어떤 도움을 제공해야" → 기울어지며 "언제, 어떻게 물러나야" 로 바뀌는 블럭 */
+.morph { overflow: hidden; transform-origin: 50% 50%; }
+.morph span { display: block; }
+.morph .m-to { position: absolute; left: 12px; top: 4px; white-space: nowrap; opacity: 0; }
+.is-morphed .morph { background: var(--green); transform: rotate(-10deg); }
+.is-morphed .morph .m-from { position: absolute; left: 12px; top: 4px; opacity: 0; }
+.is-morphed .morph .m-to { position: static; opacity: 1; }
 .bg3-title { right: 128px; top: 866px; text-align: right; }
 .bg3-sub { right: 128px; top: 1080px; text-align: right; white-space: nowrap; font: 600 40px/1.4 var(--f-pre); letter-spacing: -1.6px; color: var(--black); }
 
@@ -347,7 +354,11 @@ html.m[lang="en"] .s-cover > .chip:nth-of-type(2) { margin-left: 60px; }
 .m .s-bg3 .side-fade { display: none; }
 .m .s-bg3 .chip { font-size: 48px; }
 .m .s-bg3 .c2 { margin-left: 70px; }
-.m .s-bg3 .c3 { margin-left: 190px; }
+.m .s-bg3 .c3 { margin-left: 460px; }
+html.m[lang="en"] .s-bg3 .c3 { margin-left: 560px; }
 .m .s-bg3 .bg3-title { right: auto; margin-top: 120px; text-align: left; }
 .m .s-bg3 .bg3-sub { right: auto; text-align: left; white-space: normal; font-size: 32px; margin-top: 8px; }
-html[lang="en"]:not(.m) .s-bg3 .c3 { left: 1432px !important; }
+html[lang="en"]:not(.m) .s-bg3 .c2 { left: 1400px !important; }
+html[lang="en"]:not(.m) .s-bg3 .c3 { left: 1638px !important; }
+html:not(.m) .s-bg3.is-morphed .c3 { left: 1668px !important; }
+html[lang="en"]:not(.m) .s-bg3.is-morphed .c3 { left: 1990px !important; }

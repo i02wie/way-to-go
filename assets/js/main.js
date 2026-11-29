@@ -230,14 +230,34 @@
 
   intros.bg3 = (el) => {
     const tl = gsap.timeline();
+    const chips = q(el, '.chip');
+    const morph = el.querySelector('.morph');
+    const from = morph.querySelector('.m-from'), to = morph.querySelector('.m-to');
+    const after = [...chips].slice([...chips].indexOf(morph) + 1); // 바뀌는 블럭 뒤의 블럭(할까?)
+    const pad = morph.offsetWidth - from.offsetWidth;
+    const fromW = morph.offsetWidth, toW = to.offsetWidth + pad;
+    el.classList.remove('is-morphed');
+    const shift = MOBILE || !after.length ? 0 : morph.offsetLeft + toW + 24 - after[0].offsetLeft;
+    // 1) 아래 검정 글씨 먼저  2) 위 하얀 블럭들  3) 가운데 블럭이 기울어지며 문구가 바뀜
     tl.fromTo(q(el, '.bg-photo'), { scale: 1.1, xPercent: -1.5 }, { scale: 1, xPercent: 0, duration: 3.2, ease: 'power2.out' })
-      .from(q(el, '.side-fade'), { opacity: 0, duration: 1.2 }, 0.4)
-      .from(q(el, '.chip'), { opacity: 0, y: 30, scale: 0.8, duration: 0.6, ease: 'back.out(2)', stagger: 0.35 }, 0.6)
-      .from(q(el, '.bg3-title'), { opacity: 0, x: 60, duration: 0.9, ease: 'power3.out' }, 1.5)
-      .from(q(el, '.bg3-sub'), { opacity: 0, x: 40, duration: 0.8, ease: 'power3.out' }, 1.8);
+      .from(q(el, '.side-fade'), { opacity: 0, duration: 1.2 }, 0.2)
+      .from(q(el, '.bg3-title'), { opacity: 0, x: 60, duration: 0.9, ease: 'power3.out' }, 0.4)
+      .from(q(el, '.bg3-sub'), { opacity: 0, x: 40, duration: 0.8, ease: 'power3.out' }, 0.75)
+      .from(chips, { opacity: 0, y: 30, scale: 0.8, duration: 0.6, ease: 'back.out(2)', stagger: 0.3 }, 1.6)
+      .addLabel('morph', 3.4)
+      .set(morph, { width: fromW }, 'morph')
+      .to(morph, { width: toW, rotation: -10, backgroundColor: '#d0e6a3', duration: 0.8, ease: 'back.out(1.7)' }, 'morph')
+      .to(after, { x: shift, duration: 0.8, ease: 'back.out(1.7)' }, 'morph')
+      .to(from, { yPercent: -110, opacity: 0, duration: 0.35, ease: 'power2.in' }, 'morph')
+      .fromTo(to, { yPercent: 110, opacity: 0 }, { yPercent: 0, opacity: 1, duration: 0.45, ease: 'power2.out' }, 'morph+=0.3')
+      .add(() => { // 끝난 뒤엔 CSS 상태로 고정 (언어를 바꿔도 폭이 맞게)
+        el.classList.add('is-morphed');
+        gsap.set([morph, from, to, ...after], { clearProps: 'width,transform,backgroundColor,opacity' });
+      });
     // 사진이 아주 천천히 다가왔다 멀어짐
     const breathe = gsap.to(q(el, '.bg-photo img'), { scale: 1.04, duration: 9, ease: 'sine.inOut', repeat: -1, yoyo: true, delay: 3.2 });
-    return [tl, breathe];
+    const reset = { revert: () => el.classList.remove('is-morphed') };
+    return [tl, breathe, reset];
   };
 
   function enter(el) {
