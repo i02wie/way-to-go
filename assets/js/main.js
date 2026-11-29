@@ -205,6 +205,7 @@
     tl.from(q(el, '.title, .subtitle'), { opacity: 0, y: 40, duration: 0.8, ease: 'power3.out', stagger: 0.15 })
       .from(q(el, '.ring'), { opacity: 0, scale: 0.6, duration: 1.4, ease: 'power3.out', stagger: 0.12 }, 0.1)
       .from(q(el, '.glow'), { opacity: 0, scale: 0.5, duration: 1.6, ease: 'power2.out' }, 0.3)
+      .from(q(el, '.aura'), { opacity: 0, scale: 0.4, duration: 2.2, ease: 'power2.out' }, 0.2)
       .from(q(el, '.calm-woman'), { opacity: 0, duration: 1.6, ease: 'power1.out' }, 0.7)
       .from(q(el, '.ai-char'), { opacity: 0, y: 30, duration: 0.9, ease: 'power3.out' }, 0.6)
       .from(q(el, '.calm-col > *'), { opacity: 0, y: 24, duration: 0.6, ease: 'power3.out', stagger: 0.1 }, 1.0);
@@ -213,7 +214,15 @@
       gsap.to(q(el, '.ring-1'), { rotation: 360, duration: 240, ease: 'none', repeat: -1 }),
       gsap.to(q(el, '.ring-2'), { rotation: -360, duration: 160, ease: 'none', repeat: -1 }),
       gsap.to(q(el, '.ring-3'), { rotation: 360, duration: 120, ease: 'none', repeat: -1 }),
-      gsap.to(q(el, '.glow'), { scale: 1.05, duration: 3.2, ease: 'sine.inOut', repeat: -1, yoyo: true, delay: 1.9 }),
+      gsap.to(q(el, '.glow'), { scale: 1.1, duration: 3.6, ease: 'sine.inOut', repeat: -1, yoyo: true, delay: 1.9 }),
+      // 빛 덩어리들이 각자 다른 속도로 흔들리며 일렁임
+      ...[...q(el, '.aura .blob')].map((b, i) => gsap.to(b, {
+        keyframes: [
+          { x: [140, -90, 60, -120][i], y: [-70, 110, -100, 60][i], scale: [1.12, 0.9, 1.18, 1.1][i], rotation: [12, -18, 25, -10][i] },
+          { x: [-110, 80, -70, 130][i], y: [90, -60, 80, -90][i], scale: [0.94, 1.15, 0.9, 0.95][i], rotation: [-10, 15, -20, 14][i] },
+        ],
+        duration: [9, 7, 8, 6.5][i], ease: 'sine.inOut', repeat: -1, yoyo: true, delay: 1.2 + i * 0.3,
+      })),
       gsap.to(q(el, '.ai-char'), { y: -12, duration: 2.4, ease: 'sine.inOut', repeat: -1, yoyo: true, delay: 1.5 }),
     ];
     return [tl, ...loops];
