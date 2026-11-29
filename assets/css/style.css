@@ -522,3 +522,10 @@ html[lang="en"].m .p4-title { font-size: 42px; }
 .m .p4-calm { position: relative; width: 1070px; height: 480px; zoom: .729; }
 .m .calm-card { top: 120px; }
 .m 
+/* 제안-3·4 영어 위치 (피그마 English 페이지 기준) */
+html[lang="en"]:not(.m) .box-calm .b2 { left: 484px; }
+html[lang="en"]:not(.m) .ui-pin { left: 372px; top: 922px; }
+html[lang="en"]:not(.m) .ui-weather { left: 444px; top: 689px; }
+html[lang="en"]:not(.m) .ui-msg { left: 102px; top: 534px; }
+html[lang="en"]:not(.m) .ui-shop { left: 70px; top: 999px; }
+html[lang="en"]:not(.m) .ui-news { left: 264px; top: 1165px; }
