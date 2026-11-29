@@ -499,6 +499,39 @@
   /* ---------- 세로 화면: 위아래 스크롤 + 상단 섹션 메뉴 ---------- */
   function startMobile() {
     gsap.set(panels, { clearProps: 'width' });
+    // 피그마 Mobile: 옆으로 넘겨 보는 줄 만들기
+    const swipe = (slideSel, items, beforeSel) => {
+      const slide = document.querySelector(slideSel);
+      if (!slide) return null;
+      const row = document.createElement('div');
+      row.className = 'm-swipe';
+      const first = slide.querySelector(beforeSel);
+      slide.insertBefore(row, first);
+      items.forEach((it) => row.appendChild(it));
+      return row;
+    };
+    const col = (slide, sels) => {
+      const d = document.createElement('div');
+      d.className = 'bg2-col';
+      sels.forEach((s) => { const e = slide.querySelector(s); if (e) d.appendChild(e); });
+      return d;
+    };
+    const intro2Row = swipe('.s-intro2', [...document.querySelectorAll('.s-intro2 .card')], '.card');
+    const bg2 = document.querySelector('.s-bg2');
+    if (bg2) {
+      const c1 = col(bg2, ['.ai-char', '.calm-ai']);
+      const c2 = col(bg2, ['.glow', '.calm-woman', '.calm-human']);
+      const row = document.createElement('div');
+      row.className = 'm-swipe';
+      row.append(c1, c2);
+      bg2.appendChild(row);
+    }
+    swipe('.s-prop3', [...document.querySelectorAll('.s-prop3 .p3-box')], '.p3-box');
+    // 개요-2는 가운데 카드부터 보이게
+    if (intro2Row) requestAnimationFrame(() => {
+      const mid = intro2Row.children[1];
+      if (mid) intro2Row.scrollLeft = mid.offsetLeft - (intro2Row.clientWidth - mid.offsetWidth) / 2;
+    });
     const nav = document.createElement('nav');
     nav.className = 'm-nav';
     nav.setAttribute('aria-label', '섹션');

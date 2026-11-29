@@ -466,20 +466,7 @@ html[lang="en"] .calm-card { font-size: 40px; }
 .calm-sub { margin-top: 10px; font: 500 35px/1.4 var(--f-pre); letter-spacing: -1.4px; color: var(--grey-dark); white-space: nowrap; }
 
 /* 배경-2 세로 화면: 제목 → AI 열 → (일러스트 위에) 사람 열 */
-.m .s-bg2 { display: grid; grid-template-columns: 320px minmax(0, 1fr); column-gap: 12px; row-gap: 32px; align-items: center; padding: 80px 40px 96px; }
-.m .s-bg2 .title, .m .s-bg2 .subtitle { grid-column: 1 / -1; }
-/* 배경-2 세로 화면: AI·사람 각각 왼쪽 그림 + 오른쪽 글 (피그마 Mobile 가로 배치) */
-.m .s-bg2 .glow, .m .s-bg2 .calm-woman, .m .s-bg2 .ring { position: absolute; left: 200px !important; bottom: 296px; transform: none; }
-.m .s-bg2 .glow { width: 324px; height: 324px; margin: 0 0 -162px -162px; }
-.m .s-bg2 .calm-woman { width: 360px; height: 270px; margin: 0 0 -135px -180px; }
-.m .s-bg2 .ring-1 { width: 432px; height: 432px; margin: 0 0 -216px -216px; }
-.m .s-bg2 .ring-2 { width: 238px; height: 238px; margin: 0 0 -119px -119px; }
-.m .s-bg2 .ring-3 { width: 186px; height: 186px; margin: 0 0 -93px -93px; }
-.m .s-bg2 .ai-char { grid-column: 1; justify-self: center; width: 300px; height: 300px; margin-top: 40px; }
-.m .calm-col { transform: none; align-items: flex-start; }
-.m .calm-ai { grid-column: 2; margin-top: 40px; }
-.m .calm-human { grid-column: 2; min-height: 400px; justify-content: center; margin-top: 40px; }
-.m .calm-head, .m .calm-sub { white-space: normal; text-align: left; }
+
 
 /* =================================================================
    영어 (html lang="en") — 글 길이가 달라서 위치·폭만 조금 손봄
@@ -578,7 +565,6 @@ html[lang="en"]:not(.m) .ui-news { left: 264px; top: 1165px; }
 .m .s-scen { padding: 110px 0 60px; display: flex; flex-direction: column; align-items: center; gap: 24px; }
 .m .sc-title { font-size: 56px; white-space: normal; text-align: center; padding: 0 32px; }
 .m .sc-sub { font-size: 27px; letter-spacing: -1px; white-space: normal; text-align: center; max-width: 700px; }
-.m .sc-sub br { display: none; }
 .m .sc-wrap { width: 780px; height: 600px; overflow: hidden; margin-top: 30px; }
 .m .sc-stage { zoom: .62; margin-left: -441px; }
 /* 세로: 가치 */
@@ -605,8 +591,6 @@ html[lang="en"]:not(.m) .box-manual .b2 { left: 152px; }
 html[lang="en"]:not(.m) .box-manual .b3 { left: 528px; }
 html[lang="en"]:not(.m) .box-calm .b1 { top: 416px; }
 html[lang="en"]:not(.m) .box-calm .b2 { left: 460px; top: 527px; }
-.m .s-bg2 .pill { white-space: normal; }
-html[lang="en"].m .s-bg2 .pill { font-size: 32px; padding: 12px 30px; white-space: nowrap; }
 /* 영어: 시나리오 캡션 두 줄을 한 덩어리로 보고 영상 카드 가운데에 맞춤 */
 html[lang="en"] .sc-cap { left: 792px; }
 html[lang="en"] .sc-cap[data-i="1"] { left: 756px; }
@@ -626,3 +610,117 @@ html:not([lang="en"]) .sc-cap[data-i="2"] { left: 840px; }
 html:not([lang="en"]) .sc-cap[data-i="3"] { left: 729px; }
 html:not([lang="en"]) .sc-cap[data-i="4"] { left: 735px; }
 html:not([lang="en"]) .sc-cap[data-i="5"] { left: 735px; }
+
+/* ================= 휴대폰(세로): 피그마 Mobile 페이지 기준 2차 반영 ================= */
+/* 공통 글자: 제목 54/70, 설명 26/38 */
+.m .title, .m .p-title, .m .sc-title, .m .v-title, .m .bg3-title, .m .p4-title { font-size: 54px; line-height: 70px; letter-spacing: -3px; text-wrap: wrap; }
+.m .subtitle, .m .p-sub, .m .sc-sub, .m .v-body, .m .bg3-sub { font-size: 26px; line-height: 38px; letter-spacing: -1.2px; }
+
+/* 옆으로 넘겨 보는 줄 (개요-2 카드, 배경-2 두 열, 제안-3 두 카드) */
+.m .m-swipe { display: flex; gap: 24px; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+.m .m-swipe::-webkit-scrollbar { display: none; }
+.m .m-swipe > * { flex: none; position: relative; left: auto !important; top: auto !important; scroll-snap-align: start; }
+
+/* 개요-2: 가운데 카드가 화면 가운데, 양옆 카드는 살짝 보임 */
+.m .s-intro2 { display: block; width: auto; margin-left: 0; padding: 84px 0 84px; }
+.m .s-intro2 .title, .m .s-intro2 .subtitle { margin-left: 48px; margin-right: 48px; max-width: 684px; }
+.m .s-intro2 .m-swipe { margin-top: 72px; padding: 0 92px 48px; scroll-padding: 0 92px; }
+.m .s-intro2 .card { margin-top: 0; scroll-snap-align: center; }
+
+/* 배경-2: AI 열 · 사람 열을 가로로 */
+.m .s-bg2 { display: block; padding: 84px 0 63px; overflow: hidden; }
+.m .s-bg2 .title, .m .s-bg2 .subtitle { margin: 0 48px; }
+.m .s-bg2 .subtitle { margin-top: 24px; }
+.m .s-bg2 .ring { display: none; }
+.m .s-bg2 .m-swipe { margin-top: 9px; padding: 31px 60px 0; scroll-padding: 0 60px; }
+.m .bg2-col { width: 468px; height: 619px; }
+.m .bg2-col > * { position: absolute; }
+.m .s-bg2 .ai-char { left: 87px; top: 82px; width: 295px; height: 270px; margin: 0; }
+.m .s-bg2 .glow { left: -11px !important; top: -31px; bottom: auto; width: 490px; height: 490px; margin: 0; opacity: .88; }
+.m .s-bg2 .calm-woman { left: 11px !important; top: 38px; bottom: auto; width: 468px; height: 351px; margin: 0; }
+.m .calm-col { left: 0; right: 0; top: 399px; transform: none; align-items: center; margin: 0; padding: 0 17px; }
+.m .calm-col .pill { padding: 16px 32px; font-size: 32px; line-height: 40px; letter-spacing: -1.4px; }
+.m .calm-head { margin-top: 24px; font-size: 32px; line-height: 40px; letter-spacing: -1.4px; white-space: normal; text-align: center; }
+.m .calm-sub { margin-top: 10px; font-size: 26px; line-height: 38px; letter-spacing: -1.2px; white-space: normal; text-align: center; }
+
+/* 배경-3: 사진 전체 + 위쪽 칩 + 아래 오른쪽 흰 글씨 */
+.m .s-bg3 { display: block; height: 1200px; padding: 0; }
+.m .s-bg3 > * { position: absolute; }
+.m .s-bg3 .bg-photo { left: 0 !important; top: 0 !important; width: 100%; height: 100%; }
+.m .s-bg3 .bg-photo img { object-position: 38% 50%; }
+.m .s-bg3 .side-fade { display: block; left: 0 !important; top: 730px !important; width: 100%; height: 470px; background: linear-gradient(to bottom, rgba(0,0,0,0), rgba(0,0,0,.55)); }
+.m .s-bg3 .chip { font-size: 48px; margin: 0; }
+.m .s-bg3 .c1 { left: 60px !important; top: 69px !important; }
+.m .s-bg3 .c2 { left: 118px !important; top: 150px !important; margin: 0; }
+.m .s-bg3 .c3 { left: 465px !important; top: 232px !important; margin: 0; }
+.m .s-bg3 .bg3-title { left: auto !important; right: 48px; top: 830px !important; margin: 0; text-align: right; color: #fff; }
+.m .s-bg3 .bg3-sub { left: auto !important; right: 48px; top: 1002px !important; margin: 0; text-align: right; white-space: nowrap; font-weight: 500; color: #fff; }
+
+/* 제안-1 */
+.m .s-prop1 { gap: 0; padding: 160px 40px 160px; }
+.m .s-prop1 .prop-slogan { margin-top: 137px; font-size: 56px; line-height: 78px; letter-spacing: -2.8px; }
+.m .s-prop1 .pb2 { margin-top: 120px; }
+.m .prop-sub { font-size: 32px; line-height: 40px; letter-spacing: -1.4px; }
+
+/* 제안-2: 그림 네 장을 흩어 놓고 설명은 그림 옆에 */
+.m .s-prop2 { display: block; height: 1429px; padding: 0; }
+.m .s-prop2 > .p-head { position: absolute; left: 0 !important; right: 0; top: 84px !important; gap: 24px; }
+.m .s-prop2 > .p-sub { position: absolute; left: 40px !important; top: 266px !important; width: 700px; max-width: none; text-align: center; }
+.m .s-prop2 > .p2-art { position: absolute; left: 0 !important; top: 0 !important; width: 780px; height: 1429px; margin: 0; }
+.m .s-prop2 .sk-birthday  { left: 60px;  top: 597px;  width: 399px; }
+.m .s-prop2 .sk-cheers    { left: 310px; top: 440px;  width: 410px; }
+.m .s-prop2 .sk-sunset    { left: 322px; top: 944px;  width: 398px; }
+.m .s-prop2 .sk-fireworks { left: 61px;  top: 1035px; width: 388px; }
+.m .s-prop2 > .p2-cap { position: absolute; text-align: left; }
+.m .s-prop2 > .cap-rel { left: 484px !important; top: 774px !important; }
+.m .s-prop2 > .cap-sense { left: 60px !important; top: 961px !important; }
+.m .s-prop2 .cap-k { font-size: 22px; line-height: 24px; letter-spacing: -0.9px; }
+.m .s-prop2 .cap-t { margin-top: 12px; font-size: 24px; line-height: 32px; letter-spacing: -1px; }
+
+/* 제안-3: 두 카드를 가로로 */
+.m .s-prop3 { display: block; padding: 84px 0 84px; }
+.m .s-prop3 .p-head { gap: 24px; }
+.m .s-prop3 .p-sub { margin: 24px auto 0; width: 700px; max-width: none; text-align: center; }
+.m .s-prop3 .m-swipe { margin-top: 72px; padding: 0 48px; scroll-padding: 0 48px; }
+.m .s-prop3 .p3-box { width: 684px; height: 524px; margin: 0; }
+.m .p3-card { zoom: 1; width: 684px; height: 524px; }
+.m .p3-ct { top: 48px; font-size: 32px; line-height: 38px; letter-spacing: -1.4px; }
+.m .box-manual .p3-ill { left: 159px; top: 106px; width: 358px; }
+.m .box-calm .p3-ill { left: 189px; top: 124px; width: 299px; }
+.m .bub { padding: 10px 24px; border-radius: 20px; font-size: 22px; line-height: 1.35; letter-spacing: -0.9px; }
+.m .box-manual .b1 { left: 54px; top: 227px; }
+.m .box-manual .b2 { left: 168px; top: 376px; }
+.m .box-manual .b3 { left: 408px; top: 329px; }
+.m .box-calm .b1 { left: 72px; top: 268px; }
+.m .box-calm .b2 { left: 385px; top: 352px; }
+
+/* 제안-4: 위 회색 → 아래 초록으로 이어지는 한 화면 */
+.m .s-prop4 { background: linear-gradient(to bottom, #f2f2f2 48%, var(--green) 68%); }
+.m .p4-side { background: transparent; padding: 84px 0 0; }
+.m .p4-label { font-size: 32px; line-height: 40px; letter-spacing: -1.4px; }
+.m .p4-title { margin-top: 16px; padding: 0; }
+.m .p4-noti { width: 1040px; height: 830px; zoom: .75; margin-top: 40px; }
+.m .ui-msg { left: 160px; top: 76px; }
+.m .ui-weather { left: 520px; top: 292px; }
+.m .ui-pin { left: 355px; top: 455px; }
+.m .ui-shop { left: 65px; top: 512px; }
+.m .ui-news { left: 193px; top: 679px; }
+.m .p4-tobe { padding-top: 122px; }
+.m .p4-calm { width: 975px; height: 560px; zoom: .8; }
+.m .calm-card, .m .calm-glow { left: 119px; top: 137px; }
+
+/* 시나리오 */
+.m .s-scen { background: #fff linear-gradient(rgba(208,230,163,.7), rgba(208,230,163,.7)); padding: 84px 0 34px; gap: 0; }
+.m .sc-sub { margin-top: 24px; width: 700px; max-width: none; }
+html.m[lang="en"] .sc-sub br { display: none; }
+.m .sc-wrap { margin-top: 72px; }
+
+/* 가치 */
+.m .v-photo img { object-position: 49% 50%; }
+.m .v-shade { height: 1040px; }
+.m .v-text { bottom: 242px; }
+.m .v-body { margin-top: 24px; }
+.m .v-home { left: 0 !important; right: 0; top: auto !important; bottom: 100px; width: fit-content; margin: 0 auto; height: 70px; font-size: 32px; padding: 0 32px; }
+html:not(.m) .mbr { display: none; }
+html.m[lang="en"] .s-bg3 .c3 { left: 330px !important; }
+html.m[lang="en"] .v-title { font-size: 44px; line-height: 58px; letter-spacing: -2px; }
