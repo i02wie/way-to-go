@@ -619,3 +619,10 @@ html.m[lang="en"] .s-intro1 [data-i18n="i2"] { left: 340px !important; top: 898p
 html.m[lang="en"] .s-intro1 [data-i18n="i3"] { left: 110px !important; top: 1000px !important; }
 html.m[lang="en"] .s-intro1 [data-i18n="i4"] { left: 400px !important; top: 1040px !important; }
 html.m[lang="en"] .s-intro1 [data-i18n="i5"] { left: 250px !important; top: 1120px !important; }
+/* 한국어: 시나리오 캡션 두 줄을 한 덩어리로 보고 영상 카드 가운데에 맞춤 */
+html:not([lang="en"]) .sc-cap[data-i="0"] { left: 791px; }
+html:not([lang="en"]) .sc-cap[data-i="1"] { left: 816px; }
+html:not([lang="en"]) .sc-cap[data-i="2"] { left: 840px; }
+html:not([lang="en"]) .sc-cap[data-i="3"] { left: 729px; }
+html:not([lang="en"]) .sc-cap[data-i="4"] { left: 735px; }
+html:not([lang="en"]) .sc-cap[data-i="5"] { left: 735px; }
