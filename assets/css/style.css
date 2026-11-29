@@ -263,3 +263,40 @@ img { display: block; max-width: none; }
 /* 준비 중 */
 .m .placeholder { height: 520px; }
 .m .placeholder p { font-size: 40px; }
+
+/* ---------- 배경-2 ---------- */
+/* 사진의 color-dodge 합성이 흰 바탕 위에서 되도록 슬라이드에 배경색을 직접 칠함 */
+.s-bg2 { background: var(--white); }
+.s-bg2 .glow { left: 924px; top: 11.5px; width: 1349px; height: 1349px; }
+.s-bg2 .calm-woman { left: 985px; top: 203px; width: 1288px; height: 966px; mix-blend-mode: color-dodge; }
+.s-bg2 .calm-woman img { width: 100%; height: 100%; object-fit: cover; transform: scaleX(-1); }
+.s-bg2 .ring { left: 1598px; top: 686px; transform: translate(-50%, -50%); pointer-events: none; }
+.s-bg2 .ring-1 { width: 3000px; height: 3000px; }
+.s-bg2 .ring-2 { width: 1640px; height: 1640px; opacity: .5; }
+.s-bg2 .ring-3 { width: 1280px; height: 1280px; }
+.s-bg2 .ai-char { left: 360px; top: 548px; width: 344px; height: 344px; opacity: .46; object-fit: cover; }
+/* 두 열: 기준점(글 가운데) 좌표에 맞춰 세로로 쌓음. 알약은 디자인 좌표 그대로 */
+.calm-col { top: 928px; display: flex; flex-direction: column; align-items: center; transform: translateX(-50%); }
+.calm-ai { left: 532.5px; }
+.calm-human { left: 1598px; }
+.pill {
+  padding: 16px 40px; border-radius: 100px; background: var(--grey-light1);
+  font: 600 40px/1.4 var(--f-pre); letter-spacing: -1.6px; color: var(--grey-dark2); white-space: nowrap;
+}
+.pill-shadow { filter: drop-shadow(0 0 8.1px rgba(0,0,0,.16)); }
+.calm-head { margin-top: 28px; font: 600 40px/1.4 var(--f-pre); letter-spacing: -1.6px; white-space: nowrap; }
+.calm-sub { margin-top: 10px; font: 500 35px/1.4 var(--f-pre); letter-spacing: -1.4px; color: var(--grey-dark); white-space: nowrap; }
+
+/* 배경-2 세로 화면: 제목 → AI 열 → (일러스트 위에) 사람 열 */
+.m .s-bg2 { display: flex; flex-direction: column; gap: 32px; padding: 80px 40px 96px; }
+.m .s-bg2 .glow, .m .s-bg2 .calm-woman, .m .s-bg2 .ring { position: absolute; left: 50% !important; }
+.m .s-bg2 .glow { bottom: 110px; width: 900px; height: 900px; transform: translateX(-50%); }
+.m .s-bg2 .calm-woman { bottom: 185px; width: 1000px; height: 750px; transform: translateX(-50%); }
+.m .s-bg2 .ring { bottom: 560px; transform: translate(-50%, 50%); }
+.m .s-bg2 .ring-1 { width: 2000px; height: 2000px; }
+.m .s-bg2 .ring-2 { width: 1100px; height: 1100px; }
+.m .s-bg2 .ring-3 { width: 860px; height: 860px; }
+.m .s-bg2 .ai-char { align-self: center; width: 260px; height: 260px; margin-top: 24px; }
+.m .calm-col { transform: none; align-self: center; }
+.m .calm-human { margin-top: 620px; }
+.m .calm-head, .m .calm-sub { white-space: normal; text-align: center; }

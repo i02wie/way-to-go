@@ -199,6 +199,25 @@
     },
   };
 
+  intros.bg2 = (el) => {
+    const tl = gsap.timeline();
+    tl.from(q(el, '.title, .subtitle'), { opacity: 0, y: 40, duration: 0.8, ease: 'power3.out', stagger: 0.15 })
+      .from(q(el, '.ring'), { opacity: 0, scale: 0.6, duration: 1.4, ease: 'power3.out', stagger: 0.12 }, 0.1)
+      .from(q(el, '.glow'), { opacity: 0, scale: 0.5, duration: 1.6, ease: 'power2.out' }, 0.3)
+      .from(q(el, '.calm-woman'), { opacity: 0, duration: 1.6, ease: 'power1.out' }, 0.7)
+      .from(q(el, '.ai-char'), { opacity: 0, y: 30, duration: 0.9, ease: 'power3.out' }, 0.6)
+      .from(q(el, '.calm-col > *'), { opacity: 0, y: 24, duration: 0.6, ease: 'power3.out', stagger: 0.1 }, 1.0);
+    // 계속 움직이는 효과: 점선 원이 천천히 돌고, 빛이 숨 쉬듯 커졌다 작아짐, AI 캐릭터는 살짝 떠 있음
+    const loops = [
+      gsap.to(q(el, '.ring-1'), { rotation: 360, duration: 240, ease: 'none', repeat: -1 }),
+      gsap.to(q(el, '.ring-2'), { rotation: -360, duration: 160, ease: 'none', repeat: -1 }),
+      gsap.to(q(el, '.ring-3'), { rotation: 360, duration: 120, ease: 'none', repeat: -1 }),
+      gsap.to(q(el, '.glow'), { scale: 1.05, duration: 3.2, ease: 'sine.inOut', repeat: -1, yoyo: true, delay: 1.9 }),
+      gsap.to(q(el, '.ai-char'), { y: -12, duration: 2.4, ease: 'sine.inOut', repeat: -1, yoyo: true, delay: 1.5 }),
+    ];
+    return [tl, ...loops];
+  };
+
   function enter(el) {
     const name = el && el.dataset.slide;
     if (!name || !intros[name]) return;
