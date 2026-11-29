@@ -18,6 +18,8 @@
       const z = window.innerWidth / MOBILE_W;
       stage.style.zoom = z;
       stage.style.setProperty('--screen-h', `${window.innerHeight / z}px`);
+      const mnav = document.querySelector('.m-nav');
+      if (mnav) mnav.style.zoom = z;
       return;
     }
     const s = Math.min(window.innerWidth / STAGE_W, window.innerHeight / STAGE_H);
@@ -514,7 +516,9 @@
       });
       nav.appendChild(a);
     });
-    stage.insertBefore(nav, stage.firstChild);
+    // 메뉴는 확대/축소되는 무대 밖(body)에 두고 화면 맨 위에 고정 (휴대폰 브라우저 호환)
+    nav.style.zoom = window.innerWidth / MOBILE_W;
+    document.body.appendChild(nav);
     const links = [...nav.children];
 
     // 지금 보고 있는 섹션 표시
