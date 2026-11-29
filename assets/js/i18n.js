@@ -39,7 +39,7 @@
     bub2: 'As convenient as AI is,<br><b>I don’t want my time with loved ones interrupted</b>.',
 
     b2title: 'AI has stepped in close.<br>Now it must know when to step back.',
-    b2sub: 'This is why we need Calm Technology:<br>technology that stays in the background when it isn’t needed,<br>so our attention stays our own.',
+    b2sub: 'This is why we need Calm Technology: <br>technology that stays in the background when it isn’t needed, <br>so our attention stays our own.',
     aiPill: 'AI outside the moment',
     aiHead: 'AI can help, but doesn’t step in first',
     aiSub: 'Reading context, handling simple tasks',
