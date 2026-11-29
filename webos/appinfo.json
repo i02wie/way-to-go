@@ -1,0 +1,14 @@
+{
+  "id": "com.waytogo.app",
+  "version": "1.0.0",
+  "vendor": "way to go",
+  "type": "web",
+  "main": "index.html",
+  "title": "way to go",
+  "icon": "icon.png",
+  "largeIcon": "largeIcon.png",
+  "splashBackground": "splash.png",
+  "bgColor": "#d0e6a3",
+  "disableBackHistoryAPI": true,
+  "requiredACG": []
+}
