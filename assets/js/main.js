@@ -234,7 +234,16 @@
     // 1) 아래 검정 글씨 먼저  2) 위 하얀 블럭들  3) 가운데 블럭이 기울어지며 문구가 바뀜
     tl.fromTo(q(el, '.bg-photo'), { scale: 1.1, xPercent: -1.5 }, { scale: 1, xPercent: 0, duration: 3.2, ease: 'power2.out' })
       .from(q(el, '.side-fade'), { opacity: 0, duration: 1.2 }, 0.2)
-      .from(chips, { opacity: 0, y: 30, scale: 0.8, duration: 0.6, ease: 'back.out(2)', stagger: 0.3 }, 1.6)
+      .from(chips, { opacity: 0, y: 30, scale: 0.8, duration: 0.6, ease: 'back.out(2)', stagger: 0.3 }, 1.6);
+    // 세로 화면: 문구 전환은 스크롤 방향이 정함 (아래로 → 바뀜, 위로 → 원래대로)
+    if (MOBILE) {
+      const breathe = gsap.to(q(el, '.bg-photo img'), { scale: 1.04, duration: 9, ease: 'sine.inOut', repeat: -1, yoyo: true, delay: 3.2 });
+      el._morphReady = false;
+      const ready = gsap.delayedCall(2.4, () => { el._morphReady = true; });
+      const reset = { revert: () => { el._morphReady = false; el._morphTl && el._morphTl.kill(); el.classList.remove('is-morphed'); gsap.set([morph, from, to], { clearProps: 'all' }); } };
+      return [tl, breathe, ready, reset];
+    }
+    tl
       .addLabel('morph', 3.4)
       .set(morph, { width: fromW }, 'morph')
       .to(morph, { width: toW, rotation: -10, backgroundColor: '#d0e6a3', duration: 0.8, ease: 'back.out(1.7)' }, 'morph')
@@ -328,7 +337,7 @@
     // As is / To be 글은 처음부터 고정
     tl
       // As is: 알림이 하나씩 계속 나타나 쌓임
-      .from(q(el, '.ui'), { opacity: 0, y: 30, duration: 0.5, ease: 'power3.out', stagger: 0.32 }, 0.8)
+      .from(MOBILE ? [] : q(el, '.ui'), { opacity: 0, y: 30, duration: 0.5, ease: 'power3.out', stagger: 0.32 }, 0.8)
       // To be: 카드가 부드럽게 나타남
       .from(q(el, '.calm-card, .calm-glow'), { opacity: 0, scale: 0.94, duration: 1.0, ease: 'power2.out' }, 2.6);
 
@@ -527,6 +536,60 @@
       bg2.appendChild(row);
     }
     swipe('.s-prop3', [...document.querySelectorAll('.s-prop3 .p3-box')], '.p3-box');
+
+    // 배경-3 문구: 스크롤 방향에 따라 "어떤 도움을 제공해야" ↔ "언제, 어떻게 물러나야"
+    const bg3 = document.querySelector('.s-bg3');
+    const setMorph = (on) => {
+      const morph = bg3.querySelector('.morph');
+      const from = morph.querySelector('.m-from'), to = morph.querySelector('.m-to');
+      if (bg3.classList.contains('is-morphed') === on || bg3._morphing === on) return;
+      bg3._morphTl && bg3._morphTl.kill();
+      bg3._morphing = on;
+      const pad = 24;
+      bg3.classList.remove('is-morphed');
+      gsap.set([morph, from, to], { clearProps: 'all' });
+      const fromW = from.offsetWidth + pad, toW = to.offsetWidth + pad;
+      const t = gsap.timeline({ onComplete: () => {
+        bg3._morphing = null;
+        bg3.classList.toggle('is-morphed', on);
+        gsap.set([morph, from, to], { clearProps: 'all' });
+      } });
+      if (on) {
+        t.set(morph, { width: fromW })
+          .to(morph, { width: toW, rotation: -10, backgroundColor: '#d0e6a3', duration: 0.8, ease: 'back.out(1.7)' }, 0)
+          .to(from, { yPercent: -110, opacity: 0, duration: 0.35, ease: 'power2.in' }, 0)
+          .fromTo(to, { yPercent: 110, opacity: 0 }, { yPercent: 0, opacity: 1, duration: 0.45, ease: 'power2.out' }, 0.3);
+      } else {
+        t.set(morph, { width: toW, rotation: -10, backgroundColor: '#d0e6a3' })
+          .set(to, { opacity: 1 })
+          .set(from, { opacity: 0 })
+          .to(morph, { width: fromW, rotation: 0, backgroundColor: '#ffffff', duration: 0.7, ease: 'back.out(1.4)' }, 0)
+          .to(to, { yPercent: 110, opacity: 0, duration: 0.35, ease: 'power2.in' }, 0)
+          .fromTo(from, { yPercent: -110, opacity: 0 }, { yPercent: 0, opacity: 1, duration: 0.45, ease: 'power2.out' }, 0.25);
+      }
+      bg3._morphTl = t;
+    };
+    // 제안-4 As is 알림: 화면에 들어오면 나타나고, 벗어나면 사라짐
+    const uis = [...document.querySelectorAll('.s-prop4 .ui')];
+    uis.forEach((u) => gsap.set(u, { opacity: 0, y: 30 }));
+    let lastY = window.scrollY;
+    const onScroll = () => {
+      const y = window.scrollY, dir = y > lastY ? 1 : y < lastY ? -1 : 0;
+      lastY = y;
+      const vh = window.innerHeight;
+      if (bg3 && dir && bg3._morphReady) {
+        const r = bg3.getBoundingClientRect();
+        if (r.bottom > 0 && r.top < vh) setMorph(dir > 0);
+      }
+      uis.forEach((u) => {
+        const r = u.getBoundingClientRect();
+        const show = r.top < vh * 0.82 && r.bottom > vh * 0.12;
+        if (u._shown === show) return;
+        u._shown = show;
+        gsap.to(u, { opacity: show ? 1 : 0, y: show ? 0 : (r.top >= vh * 0.82 ? 30 : -30), duration: show ? 0.5 : 0.35, ease: show ? 'power3.out' : 'power2.in', overwrite: true });
+      });
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
     // 개요-2는 가운데 카드부터 보이게
     if (intro2Row) requestAnimationFrame(() => {
       const mid = intro2Row.children[1];
