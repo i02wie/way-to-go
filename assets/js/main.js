@@ -142,7 +142,10 @@
 
   tabs.forEach((t) => t.addEventListener('click', () => {
     if (MOBILE) return;
-    go(order.findIndex((o) => o.sec === +t.dataset.sec && o.sub === 0));
+    const sec = +t.dataset.sec;
+    // 지금 열린 섹션의 탭을 누르면 접히면서 앞 섹션(1번이면 표지)으로 돌아감
+    const target = sec === current.sec ? sec - 1 : sec;
+    go(order.findIndex((o) => o.sec === target && o.sub === 0));
   }));
   document.querySelectorAll('[data-action="next"]').forEach((b) => b.addEventListener('click', next));
 
@@ -226,7 +229,8 @@
       a.innerHTML = t.innerHTML;
       a.addEventListener('click', (e) => {
         e.preventDefault();
-        const y = panels[sec].getBoundingClientRect().top + window.scrollY - nav.getBoundingClientRect().height;
+        const target = a.classList.contains('is-current') ? sec - 1 : sec;
+        const y = target === 0 ? 0 : panels[target].getBoundingClientRect().top + window.scrollY - nav.getBoundingClientRect().height;
         window.scrollTo({ top: y, behavior: reduceMotion ? 'auto' : 'smooth' });
       });
       nav.appendChild(a);
