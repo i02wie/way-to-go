@@ -458,18 +458,20 @@ html[lang="en"] .calm-card { font-size: 40px; }
 .calm-sub { margin-top: 10px; font: 500 35px/1.4 var(--f-pre); letter-spacing: -1.4px; color: var(--grey-dark); white-space: nowrap; }
 
 /* 배경-2 세로 화면: 제목 → AI 열 → (일러스트 위에) 사람 열 */
-.m .s-bg2 { display: flex; flex-direction: column; gap: 32px; padding: 80px 40px 96px; }
-.m .s-bg2 .glow, .m .s-bg2 .calm-woman, .m .s-bg2 .ring { position: absolute; left: 50% !important; }
-.m .s-bg2 .glow { bottom: 110px; width: 900px; height: 900px; transform: translateX(-50%); }
-.m .s-bg2 .calm-woman { bottom: 185px; width: 1000px; height: 750px; transform: translateX(-50%); }
-.m .s-bg2 .ring { bottom: 560px; transform: translate(-50%, 50%); }
-.m .s-bg2 .ring-1 { width: 2000px; height: 2000px; }
-.m .s-bg2 .ring-2 { width: 1100px; height: 1100px; }
-.m .s-bg2 .ring-3 { width: 860px; height: 860px; }
-.m .s-bg2 .ai-char { align-self: center; width: 260px; height: 260px; margin-top: 24px; }
-.m .calm-col { transform: none; align-self: center; }
-.m .calm-human { margin-top: 620px; }
-.m .calm-head, .m .calm-sub { white-space: normal; text-align: center; }
+.m .s-bg2 { display: grid; grid-template-columns: 320px minmax(0, 1fr); column-gap: 12px; row-gap: 32px; align-items: center; padding: 80px 40px 96px; }
+.m .s-bg2 .title, .m .s-bg2 .subtitle { grid-column: 1 / -1; }
+/* 배경-2 세로 화면: AI·사람 각각 왼쪽 그림 + 오른쪽 글 (피그마 Mobile 가로 배치) */
+.m .s-bg2 .glow, .m .s-bg2 .calm-woman, .m .s-bg2 .ring { position: absolute; left: 200px !important; bottom: 296px; transform: none; }
+.m .s-bg2 .glow { width: 324px; height: 324px; margin: 0 0 -162px -162px; }
+.m .s-bg2 .calm-woman { width: 360px; height: 270px; margin: 0 0 -135px -180px; }
+.m .s-bg2 .ring-1 { width: 432px; height: 432px; margin: 0 0 -216px -216px; }
+.m .s-bg2 .ring-2 { width: 238px; height: 238px; margin: 0 0 -119px -119px; }
+.m .s-bg2 .ring-3 { width: 186px; height: 186px; margin: 0 0 -93px -93px; }
+.m .s-bg2 .ai-char { grid-column: 1; justify-self: center; width: 300px; height: 300px; margin-top: 40px; }
+.m .calm-col { transform: none; align-items: flex-start; }
+.m .calm-ai { grid-column: 2; margin-top: 40px; }
+.m .calm-human { grid-column: 2; min-height: 400px; justify-content: center; margin-top: 40px; }
+.m .calm-head, .m .calm-sub { white-space: normal; text-align: left; }
 
 /* =================================================================
    영어 (html lang="en") — 글 길이가 달라서 위치·폭만 조금 손봄
@@ -595,3 +597,5 @@ html[lang="en"]:not(.m) .box-manual .b2 { left: 152px; }
 html[lang="en"]:not(.m) .box-manual .b3 { left: 528px; }
 html[lang="en"]:not(.m) .box-calm .b1 { top: 416px; }
 html[lang="en"]:not(.m) .box-calm .b2 { left: 460px; top: 527px; }
+.m .s-bg2 .pill { white-space: normal; }
+html[lang="en"].m .s-bg2 .pill { font-size: 32px; padding: 12px 30px; white-space: nowrap; }
