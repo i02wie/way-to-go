@@ -217,6 +217,100 @@ img { display: block; max-width: none; }
 .prop-word { margin-top: 12px; font: 400 120px/1.4 var(--f-outfit); letter-spacing: -4.8px; color: var(--black); white-space: nowrap; }
 .prop-sub { margin-top: 12px; font: 600 40px/1.4 var(--f-pre); letter-spacing: -1.6px; color: var(--grey-dark2); white-space: nowrap; }
 
+/* ---------- 제안 2~4 공통: 번호 + 제목, 부제 ---------- */
+.p-head { left: 1070px; top: 157px; transform: translateX(-50%); display: flex; align-items: center; gap: 36px; z-index: 3; }
+.num-dot {
+  display: flex; align-items: center; justify-content: center; flex: none; width: 80px; height: 80px; border-radius: 50%;
+  background: var(--green); font: 600 48px/1 var(--f-outfit); color: var(--black);
+}
+.p-title { font: 700 70px/1.3 var(--f-asta); letter-spacing: -3.5px; color: var(--dark-green); white-space: nowrap; }
+.p-sub {
+  left: 1070px; top: 284px; transform: translateX(-50%); z-index: 3; white-space: nowrap; text-align: center;
+  font: 500 35px/1.4 var(--f-pre); letter-spacing: -1.4px; color: var(--grey-dark);
+}
+
+/* 제안-2: 손그림 종이 4장 + 설명 */
+.s-prop2 { background: #fff; }
+.p2-art { left: 0; top: 0; width: 100%; height: 100%; }
+.sk { position: absolute; height: auto; will-change: transform; }
+.sk-fireworks { left: 1065px; top: 525px; width: 623px; }
+.sk-sunset    { left: 1336px; top: 715px; width: 711px; }
+.sk-birthday  { left: 98px;   top: 731px; width: 690px; }
+.sk-cheers    { left: 420px;  top: 428px; width: 723px; }
+.p2-cap { z-index: 3; white-space: nowrap; }
+.cap-rel { left: 812px; top: 935px; }
+.cap-sense { left: 1643px; top: 573px; }
+.cap-k { font: 600 30px/1.4 var(--f-pre); letter-spacing: -1.2px; color: var(--grey-dark); }
+.cap-t { margin-top: 15px; font: 500 35px/1.4 var(--f-pre); letter-spacing: -1.4px; color: var(--black); }
+
+/* 제안-3: 두 카드 비교 */
+.s-prop3 { background: #fff; }
+.p3-box { top: 499px; width: 918px; height: 749px; }
+.box-manual { left: 128px; }
+.box-calm { left: 1094px; }
+.p3-card { position: relative; width: 918px; height: 749px; border-radius: 20px; background: var(--grey-light1); }
+.box-calm .p3-card { background: rgba(208, 230, 163, .4); }
+.p3-ct { position: absolute; left: 0; right: 0; top: 48px; text-align: center; font: 600 40px/1.4 var(--f-pre); letter-spacing: -1.6px; color: var(--grey-dark); }
+.box-calm .p3-ct { color: var(--dark-green); }
+.p3-ill { position: absolute; height: auto; }
+.box-manual .p3-ill { left: 185px; top: 129px; width: 538px; }
+.box-calm .p3-ill { left: 234px; top: 151px; width: 451px; }
+.bub {
+  position: absolute; padding: 16px 36px; border-radius: 30px; background: #fff; white-space: nowrap; text-align: center;
+  font: 500 32px/1.35 var(--f-pre); letter-spacing: -1.28px; color: var(--grey-dark);
+}
+.box-calm .bub { color: var(--dark-green); }
+.box-manual .b1 { left: 40px; top: 327px; }
+.box-manual .b2 { left: 215px; top: 541px; }
+.box-manual .b3 { left: 554px; top: 454px; }
+.box-calm .b1 { left: 56px; top: 290px; }
+.box-calm .b2 { left: 531px; top: 471px; }
+
+/* 제안-4: As is / To be */
+.s-prop4 { background: var(--grey-light2); }
+.p4-side { top: 0; width: 1070px; height: 1440px; overflow: hidden; }
+.p4-asis { left: 0; background: var(--grey-light2); }
+.p4-tobe { left: 1070px; background: var(--green); }
+.p4-label { position: absolute; left: 0; right: 0; top: 170px; text-align: center; font: 600 40px/1.4 var(--f-pre); letter-spacing: -1.6px; color: var(--grey-dark); }
+.p4-tobe .p4-label { color: var(--dark-green); }
+.p4-title { position: absolute; left: 0; right: 0; top: 256px; text-align: center; font: 700 70px/1.3 var(--f-asta); letter-spacing: -3.5px; color: var(--grey-dark2); }
+.p4-tobe .p4-title { color: var(--black); }
+.p4-box, .p4-noti, .p4-calm { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
+.ui { position: absolute; background: #fff; border-radius: 30px; box-shadow: 0 0 39px rgba(0,0,0,.05); white-space: nowrap; will-change: transform; }
+.ui-pin { left: 369px; top: 884px; min-width: 557px; height: 134px; display: flex; align-items: center; gap: 24px; padding: 0 41px; }
+.ui-weather { left: 535px; top: 722px; min-width: 455px; height: 195px; display: flex; align-items: center; gap: 24px; padding: 0 41px; }
+.ui-msg { left: 174px; top: 506px; min-width: 540px; height: 301px; padding: 21px 42px; }
+.ui-shop { left: 80px; top: 942px; min-width: 499px; height: 184px; padding: 27px 48px; }
+.ui-news { left: 208px; top: 1109px; min-width: 590px; height: 139px; padding: 27px 48px; }
+.ico-c { flex: none; width: 68px; height: 68px; }
+.ico-c img { width: 68px; height: 68px; }
+.ui-s { font: 600 24px/1.5 var(--f-pre); letter-spacing: -.96px; color: #adadad; }
+.ui-m { font: 600 30px/1.5 var(--f-pre); letter-spacing: -1.2px; color: var(--grey-dark); }
+.ui-m b { font-weight: inherit; color: var(--black); }
+.ui-m.c { margin-top: 10px; text-align: center; color: #707070; }
+.ui-h { display: flex; align-items: center; gap: 10px; font: 600 20px/1.5 var(--f-pre); letter-spacing: -.8px; color: #bbb; }
+.ui-h img { width: 24px; height: 24px; }
+.ui-l { margin-top: 10px; font: 600 40px/1.38 var(--f-pre); letter-spacing: -1.6px; color: #707070; }
+.ui-input {
+  display: flex; align-items: center; justify-content: space-between; gap: 20px; margin-top: 24px; height: 85px; padding: 0 22px 0 24px;
+  border: 1px solid rgba(0,0,0,.06); border-radius: 40px; background: var(--grey-light1);
+  font: 600 28px/1.5 var(--f-pre); letter-spacing: -1.12px; color: #707070;
+}
+.ui-btns { display: flex; gap: 12px; margin-top: 17px; }
+.ui-btn {
+  display: inline-flex; align-items: center; justify-content: center; min-width: 79px; height: 45px; padding: 0 20px; border-radius: 35px;
+  background: #fff; box-shadow: 0 0 4px rgba(0,0,0,.25); font: 500 20px/1.2 var(--f-outfit); letter-spacing: -.8px; color: var(--black);
+}
+.ui-btn.dim { opacity: .6; }
+.calm-card {
+  position: absolute; left: 151px; top: 703px; width: 738px; height: 229px; display: flex; align-items: center; justify-content: center;
+  border-radius: 74px; background: #fff; box-shadow: 0 0 73px #e4ffa1; text-align: center;
+  font: 600 44.4px/1.5 var(--f-pre); letter-spacing: -1.78px; color: #707070;
+}
+.calm-fade { position: absolute; left: 302px; top: 622px; width: 649px; height: 381px; background: linear-gradient(to left, #d0e6a3, rgba(208,230,163,0)); }
+html[lang="en"] .p4-title { font-size: 60px; letter-spacing: -2.4px; }
+html[lang="en"] .calm-card { font-size: 40px; }
+
 /* =================================================================
    세로 화면 (휴대폰, 세로로 세운 스탠바이미)
    폭 780px 기준으로 배치하고, 스크립트가 화면 폭에 맞게 zoom 합니다.
@@ -395,3 +489,37 @@ html[lang="en"]:not(.m) .s-bg3.is-morphed .c3 { left: 1706px !important; }
 .m .num-pill { padding: 6px 36px; font-size: 38px; line-height: 54px; }
 .m .prop-word { font-size: 104px; letter-spacing: -4.2px; }
 .m .prop-sub { font-size: 34px; letter-spacing: -1.3px; }
+
+/* 제안 2~4 세로 화면 */
+.m .s-prop2, .m .s-prop3 { display: flex; flex-direction: column; align-items: center; gap: 28px; padding: 110px 32px 120px; }
+.m .p-head, .m .p-sub { transform: none; }
+.m .p-head { flex-direction: column; gap: 16px; }
+.m .num-dot { width: 64px; height: 64px; font-size: 38px; }
+.m .p-title { font-size: 48px; letter-spacing: -2.2px; white-space: normal; text-align: center; }
+.m .p-sub { white-space: normal; max-width: 700px; font-size: 27px; letter-spacing: -1px; }
+.m .p2-art { width: 716px; height: 730px; margin-top: 20px; }
+.m .sk-cheers    { left: -10px; top: 0;     width: 420px; }
+.m .sk-fireworks { left: 350px; top: 40px;  width: 370px; }
+.m .sk-birthday  { left: -14px; top: 340px; width: 420px; }
+.m .sk-sunset    { left: 320px; top: 360px; width: 420px; }
+.m .s-prop2 .sk-cheers { z-index: 2; }
+.m .p2-cap { text-align: center; }
+.m .cap-k { font-size: 26px; }
+.m .cap-t { margin-top: 6px; font-size: 32px; }
+.m .p3-box { width: 716px; height: auto; margin-top: 12px; }
+.m .p3-card { zoom: .78; }
+.m .s-prop4 { display: block; }
+.m .p4-side { position: relative; width: auto; height: auto; padding: 100px 0 40px; }
+.m .p4-label, .m .p4-title { position: relative; top: auto; }
+.m .p4-title { margin-top: 16px; padding: 0 30px; font-size: 46px; letter-spacing: -2px; }
+html[lang="en"].m .p4-title { font-size: 42px; }
+.m .p4-box { position: relative; width: 780px; height: auto; }
+.m .p4-noti { position: relative; width: 1070px; height: 790px; zoom: .729; }
+.m .ui-msg { top: 36px; }
+.m .ui-weather { top: 252px; }
+.m .ui-pin { top: 414px; }
+.m .ui-shop { top: 472px; }
+.m .ui-news { top: 639px; }
+.m .p4-calm { position: relative; width: 1070px; height: 480px; zoom: .729; }
+.m .calm-card { top: 120px; }
+.m .calm-fade { top: 39px; }
