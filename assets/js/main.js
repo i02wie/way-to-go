@@ -310,7 +310,16 @@
     });
     tl.from(q(el, '.cap-sense > *'), { opacity: 0, x: -24, duration: 0.6, ease: 'power3.out', stagger: 0.12 }, 1.5)
       .from(q(el, '.cap-rel > *'), { opacity: 0, x: -24, duration: 0.6, ease: 'power3.out', stagger: 0.12 }, 2.1);
-    return [tl];
+    // 반복: 관계의 순간(왼쪽 2장)은 옆으로 비켜서듯 물러났다 돌아오고,
+    //       감각의 순간(오른쪽 2장)은 풍경 속으로 녹아들듯 흐려졌다 돌아옴
+    const rel = q(el, '.sk-birthday, .sk-cheers');
+    const sense = q(el, '.sk-fireworks, .sk-sunset');
+    const loop = gsap.timeline({ repeat: -1, repeatDelay: 1.6, delay: 3.6 });
+    loop.to(rel, { x: -70, y: 24, rotation: -5, scale: 0.92, opacity: 0, duration: 1.1, ease: 'power2.in', stagger: 0.18 }, 0)
+      .to(rel, { x: 0, y: 0, rotation: 0, scale: 1, opacity: 1, duration: 1.1, ease: 'power2.out', stagger: 0.18 }, 2.6)
+      .to(sense, { opacity: 0, scale: 1.05, filter: 'blur(14px)', duration: 1.8, ease: 'sine.inOut', stagger: 0.3 }, 0.5)
+      .to(sense, { opacity: 1, scale: 1, filter: 'blur(0px)', duration: 1.8, ease: 'sine.inOut', stagger: 0.3 }, 3.2);
+    return [tl, loop];
   };
 
   intros.prop3 = (el) => {
