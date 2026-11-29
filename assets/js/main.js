@@ -262,29 +262,36 @@
 
   intros.prop1 = (el) => {
     const cards = [...q(el, '.pola')];
+    const slogan = el.querySelector('.prop-slogan');
     const blocks = q(el, '.prop-block > *');
-    const cx = el.offsetWidth / 2, cy = el.offsetHeight / 2;
     const rnd = gsap.utils.random;
-    const rot = cards.map((c) => parseFloat(getComputedStyle(c).getPropertyValue('--r')) || 0); // 최종 기울기 (CSS)
-    // 처음엔 가운데에 겹쳐 흩뿌려져 있다가 → 바깥으로 퍼지며 가운데 글이 드러남
-    const start = cards.map((c) => ({
-      x: cx - (c.offsetLeft + c.offsetWidth / 2) + rnd(-260, 260),
-      y: cy - (c.offsetTop + c.offsetHeight / 2) + rnd(-170, 170),
-      rotation: rnd(-28, 28),
+    // 폴라로이드 더미의 중심 = 슬로건 자리
+    const cx = slogan.offsetLeft + (MOBILE ? slogan.offsetWidth / 2 : 0); // 가로 화면은 left가 이미 가운데
+    const cy = slogan.offsetTop + slogan.offsetHeight / 2;
+    const w = cards[0].offsetWidth, h = cards[0].offsetHeight || w * 1.14;
+    const dist = MOBILE ? 620 : 1200;
+    const pile = cards.map((c, i) => ({
+      x: cx - w / 2 + rnd(-50, 50), y: cy - h / 2 + rnd(-30, 30), r: rnd(-16, 16),
+      a: (i / cards.length) * Math.PI * 2 + rnd(-0.25, 0.25), // 퍼져 나갈 방향
     }));
     const tl = gsap.timeline();
-    tl.set(cards, { x: (i) => start[i].x, y: (i) => start[i].y, rotation: (i) => start[i].rotation, scale: 1.12, opacity: 0 }, 0)
-      .set(blocks, { opacity: 0, y: 30 }, 0)
-      .to(cards, { opacity: 1, scale: 0.94, duration: 0.55, ease: 'power2.out', stagger: { each: 0.08, from: 'random' } }, 0.1)
-      .addLabel('spread', 1.7)
-      .to(cards, { x: 0, y: 0, rotation: (i) => rot[i], scale: 1, duration: 1.7, ease: 'power3.inOut', stagger: { each: 0.05, from: 'random' } }, 'spread')
-      .to(blocks, { opacity: 1, y: 0, duration: 0.9, ease: 'power3.out', stagger: 0.1 }, 'spread+=0.7');
-    // 다 퍼진 뒤엔 사진들이 바람에 흔들리듯 살짝 떠다님
-    const drift = cards.map((c, i) => gsap.to(c, {
-      y: rnd(-14, 14) || 8, rotation: rot[i] + rnd(-2, 2), duration: rnd(3.2, 5.2),
-      ease: 'sine.inOut', repeat: -1, yoyo: true, delay: 3.8 + i * 0.12,
-    }));
-    return [tl, ...drift];
+    tl.set(cards, { x: (i) => pile[i].x, y: (i) => pile[i].y - 60, rotation: (i) => pile[i].r, scale: 1.15, opacity: 0 }, 0)
+      .set([slogan, ...blocks], { opacity: 0 }, 0)
+      // 1) 사진이 한 장씩 툭툭 떨어져 쌓임
+      .to(cards, { y: (i) => pile[i].y, scale: 1, opacity: 1, duration: 0.45, ease: 'power3.out', stagger: 0.11 }, 0.1)
+      .addLabel('spread', 2.0)
+      // 2) 사방으로 퍼지며 사라짐
+      .to(cards, {
+        x: (i) => pile[i].x + Math.cos(pile[i].a) * dist,
+        y: (i) => pile[i].y + Math.sin(pile[i].a) * dist * 0.7,
+        rotation: (i) => pile[i].r + rnd(-45, 45), scale: 0.8,
+        duration: 1.4, ease: 'power3.out', stagger: { each: 0.025, from: 'end' },
+      }, 'spread')
+      .to(cards, { opacity: 0, duration: 0.9, ease: 'power1.in', stagger: { each: 0.025, from: 'end' } }, 'spread+=0.1')
+      // 3) 그 자리에 슬로건, 이어서 위아래 글
+      .fromTo(slogan, { opacity: 0, scale: 0.85 }, { opacity: 1, scale: 1, duration: 1.0, ease: 'power3.out' }, 'spread+=0.25')
+      .fromTo(blocks, { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.8, ease: 'power3.out', stagger: 0.08 }, 'spread+=0.7');
+    return [tl];
   };
 
   function enter(el) {

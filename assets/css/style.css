@@ -196,32 +196,26 @@ img { display: block; max-width: none; }
 .bg3-title { right: 128px; top: 866px; text-align: right; }
 .bg3-sub { right: 128px; top: 1080px; text-align: right; white-space: nowrap; font: 600 40px/1.4 var(--f-pre); letter-spacing: -1.6px; color: var(--black); }
 
-/* ---------- 제안-1: 폴라로이드 + adaptive / frictionless ---------- */
+/* ---------- 제안-1: 가운데 쌓인 폴라로이드가 퍼지며 사라지고 글이 나타남 ---------- */
 .s-prop1 { background: #fff; }
-.s-prop1 .pola-field { left: 0; top: 0; width: 100%; height: 100%; pointer-events: none; }
+.s-prop1 .pola-field { left: 0; top: 0; width: 100%; height: 100%; pointer-events: none; z-index: 2; }
 .pola {
-  position: absolute; width: 340px; height: auto; transform: rotate(var(--r, 0deg));
-  filter: drop-shadow(0 12px 22px rgba(0,0,0,.12)) drop-shadow(0 1px 3px rgba(0,0,0,.08)); will-change: transform;
+  position: absolute; left: 0; top: 0; width: 340px; height: auto; opacity: 0;
+  filter: drop-shadow(0 12px 22px rgba(0,0,0,.12)) drop-shadow(0 1px 3px rgba(0,0,0,.08)); will-change: transform, opacity;
 }
-.pola:nth-child(1)  { left: 40px;   top: 70px;   --r: -9deg; }
-.pola:nth-child(2)  { left: 395px;  top: 150px;  --r: 6deg; }
-.pola:nth-child(3)  { left: 110px;  top: 560px;  --r: 4deg; }
-.pola:nth-child(4)  { left: 390px;  top: 880px;  --r: -7deg; }
-.pola:nth-child(5)  { left: 50px;   top: 1080px; --r: 8deg; }
-.pola:nth-child(6)  { left: 1750px; top: 50px;   --r: 8deg; }
-.pola:nth-child(7)  { left: 1410px; top: 140px;  --r: -6deg; }
-.pola:nth-child(8)  { left: 1770px; top: 530px;  --r: -4deg; }
-.pola:nth-child(9)  { left: 1400px; top: 870px;  --r: 7deg; }
-.pola:nth-child(10) { left: 1740px; top: 1060px; --r: -8deg; }
+.prop-slogan {
+  left: 1070px; top: 623px; transform: translateX(-50%); white-space: nowrap; text-align: center;
+  font: 700 96px/1.3 var(--f-asta); letter-spacing: -4.8px; color: var(--green);
+}
 .prop-block { left: 1070px; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; text-align: center; }
-.pb1 { top: 209px; }
-.pb2 { top: 744px; }
+.pb1 { top: 248px; }
+.pb2 { top: 733px; }
 .num-pill {
-  display: inline-block; min-width: 114px; padding: 10px 48px; border-radius: 100px; background: var(--green);
-  font: 600 48px/67px var(--f-outfit); color: var(--black); box-sizing: border-box; text-align: center;
+  display: inline-block; padding: 10px 48px; border-radius: 100px; background: var(--green);
+  font: 600 48px/67px var(--f-outfit); color: var(--black); text-align: center;
 }
-.prop-word { margin-top: 12px; font: 400 140px/1.4 var(--f-outfit); letter-spacing: -5.6px; color: var(--black); white-space: nowrap; }
-.prop-sub { margin-top: 8px; font: 600 40px/1.4 var(--f-pre); letter-spacing: -1.6px; color: var(--grey-dark2); white-space: nowrap; }
+.prop-word { margin-top: 12px; font: 400 120px/1.4 var(--f-outfit); letter-spacing: -4.8px; color: var(--black); white-space: nowrap; }
+.prop-sub { margin-top: 12px; font: 600 40px/1.4 var(--f-pre); letter-spacing: -1.6px; color: var(--grey-dark2); white-space: nowrap; }
 
 /* =================================================================
    세로 화면 (휴대폰, 세로로 세운 스탠바이미)
@@ -390,22 +384,14 @@ html[lang="en"]:not(.m) .s-bg3 .c3 { left: 1638px !important; }
 html:not(.m) .s-bg3.is-morphed .c3 { left: 1668px !important; }
 html[lang="en"]:not(.m) .s-bg3.is-morphed .c3 { left: 1706px !important; }
 
-/* 제안-1 세로 화면: 글은 가운데에 쌓고, 폴라로이드는 위아래로 흩어짐 */
-.m .s-prop1 { display: flex; flex-direction: column; align-items: center; gap: 110px; padding: 400px 32px 420px; }
+/* 제안-1 세로 화면: 1 → 슬로건 → 2 순서로 쌓고, 폴라로이드는 슬로건 자리에서 퍼짐 */
+.m .s-prop1 { display: flex; flex-direction: column; align-items: center; gap: 72px; padding: 140px 32px 160px; }
 .m .s-prop1 .pola-field { position: absolute; left: 0 !important; top: 0 !important; width: 100%; height: 100%; }
-.m .s-prop1 .prop-block { transform: none; }
-.m .pola { width: 170px; }
-.m .pola:nth-child(1)  { left: -24px; top: 60px; }
-.m .pola:nth-child(2)  { left: 130px; top: 120px; }
-.m .pola:nth-child(3)  { left: 300px; top: 50px; }
-.m .pola:nth-child(4)  { left: 470px; top: 115px; }
-.m .pola:nth-child(5)  { left: 630px; top: 55px; }
-.m .pola:nth-child(n+6) { top: auto; }
-.m .pola:nth-child(6)  { left: -20px; bottom: 120px; }
-.m .pola:nth-child(7)  { left: 140px; bottom: 60px; }
-.m .pola:nth-child(8)  { left: 305px; bottom: 130px; }
-.m .pola:nth-child(9)  { left: 465px; bottom: 55px; }
-.m .pola:nth-child(10) { left: 625px; bottom: 115px; }
-.m .num-pill { min-width: 90px; padding: 6px 36px; font-size: 38px; line-height: 54px; }
-.m .prop-word { font-size: 112px; letter-spacing: -4.5px; }
+.m .s-prop1 .prop-block, .m .s-prop1 .prop-slogan { transform: none; }
+.m .s-prop1 .pb1 { order: 1; }
+.m .s-prop1 .prop-slogan { order: 2; white-space: normal; max-width: 700px; font-size: 60px; letter-spacing: -3px; }
+.m .s-prop1 .pb2 { order: 3; }
+.m .pola { width: 200px; }
+.m .num-pill { padding: 6px 36px; font-size: 38px; line-height: 54px; }
+.m .prop-word { font-size: 104px; letter-spacing: -4.2px; }
 .m .prop-sub { font-size: 34px; letter-spacing: -1.3px; }
