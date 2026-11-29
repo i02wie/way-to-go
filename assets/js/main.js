@@ -322,28 +322,19 @@
       // 왼쪽: 말풍선이 정신없이 튀어나옴 / 오른쪽: 조용히 떠오름
       .from(q(el, '.box-manual .bub'), { opacity: 0, scale: 0.6, duration: 0.45, ease: 'back.out(3)', stagger: 0.18 }, 1.4)
       .from(q(el, '.box-calm .bub'), { opacity: 0, y: 24, duration: 1.1, ease: 'power2.out', stagger: 0.35 }, 1.9);
-    const shake = gsap.timeline({ repeat: -1, repeatDelay: 2.2, delay: 2.6 });
-    shake.to(q(el, '.box-manual .bub'), { keyframes: [{ rotation: -2.5 }, { rotation: 2.5 }, { rotation: -1.5 }, { rotation: 0 }], duration: 0.4, ease: 'none', stagger: 0.12 });
-    const calm = gsap.to(q(el, '.box-calm .bub'), { y: -8, duration: 3.2, ease: 'sine.inOut', repeat: -1, yoyo: true, stagger: 0.8, delay: 3 });
-    return [tl, shake, calm];
+    return [tl];
   };
 
   intros.prop4 = (el) => {
     const tl = gsap.timeline();
     tl.from(q(el, '.p4-asis .p4-label, .p4-asis .p4-title'), { opacity: 0, y: 30, duration: 0.8, ease: 'power3.out', stagger: 0.12 }, 0)
       .from(q(el, '.p4-tobe .p4-label, .p4-tobe .p4-title'), { opacity: 0, y: 30, duration: 0.8, ease: 'power3.out', stagger: 0.12 }, 0.25)
-      // As is: 알림이 계속 튀어나와 쌓임
-      .from(q(el, '.ui'), { opacity: 0, scale: 0.8, y: 30, duration: 0.5, ease: 'back.out(2.2)', stagger: 0.32 }, 0.8)
-      // To be: 카드가 부드럽게 나타났다가, 오른쪽부터 스르르 배경 속으로 물러남
+      // As is: 알림이 하나씩 계속 나타나 쌓임
+      .from(q(el, '.ui'), { opacity: 0, y: 30, duration: 0.5, ease: 'power3.out', stagger: 0.32 }, 0.8)
+      // To be: 카드가 부드럽게 나타났다가, 왼쪽 알림이 다 뜬 뒤 스르르 사라짐
       .from(q(el, '.calm-card'), { opacity: 0, scale: 0.94, duration: 1.0, ease: 'power2.out' }, 2.6)
-      .from(q(el, '.calm-fade'), { opacity: 0, x: 260, duration: 1.6, ease: 'power2.inOut' }, 3.4);
-    // 알림들이 번갈아 '띵' 하고 흔들림
-    const nag = gsap.timeline({ repeat: -1, repeatDelay: 1.4, delay: 3 });
-    [...q(el, '.ui')].reverse().forEach((u, i) => {
-      nag.to(u, { keyframes: [{ y: -10 }, { y: 0 }], duration: 0.36, ease: 'power2.out' }, i * 0.45);
-    });
-    const glow = gsap.to(q(el, '.calm-card'), { boxShadow: '0 0 120px #e4ffa1', duration: 2.8, ease: 'sine.inOut', repeat: -1, yoyo: true, delay: 4.6 });
-    return [tl, nag, glow];
+      .to(q(el, '.calm-card'), { opacity: 0, scale: 0.97, filter: 'blur(6px)', duration: 2.2, ease: 'power1.inOut' }, 4.4);
+    return [tl];
   };
 
   function enter(el) {
