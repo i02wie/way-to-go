@@ -54,7 +54,7 @@
     q3c: '?',
     q3d: 'step back',
     b3title: 'Then how should<br>technology step back?',
-    b3sub: 'It’s not about AI helping less.<br>It’s about changing how it helps,<br>so it knows when to step back in our moments.',
+    b3sub: 'It’s not about AI helping less.<br>It’s about changing how it helps,<br>stepping back behind our moments as each situation calls for.',
     altGlasses: 'A person adjusting their glasses, lost in thought',
 
     p1s: 'So you can fully live every moment',
