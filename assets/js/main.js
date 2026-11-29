@@ -161,6 +161,18 @@
   const running = new Map();
   let marquee = null;
 
+  // AR 글래스 출하량 그래프: 막대 → 선 → 점, 숫자 올라감
+  function chartIn(el, tl, at) {
+    const count = el.querySelector('.count');
+    const num = { v: 0 };
+    count.textContent = '+0';
+    return tl.from(q(el, '.bar'), { scaleY: 0, duration: 1.0, ease: 'power3.out', stagger: 0.25 }, at + 0.1)
+      .from(q(el, '.chart-line-clip'), { clipPath: 'inset(0 100% 0 0)', duration: 0.9, ease: 'power2.inOut' }, at + 0.7)
+      .from(q(el, '.bar-dot'), { scale: 0, duration: 0.4, ease: 'back.out(3)' }, at + 1.3)
+      .from(q(el, '.percent'), { opacity: 0, scale: 0.6, duration: 0.5, ease: 'back.out(2.5)' }, at + 0.8)
+      .to(num, { v: 449, duration: 1.2, ease: 'power2.out', onUpdate: () => { count.textContent = '+' + Math.round(num.v); } }, at + 0.8);
+  }
+
   const intros = {
     cover(el) {
       const tl = gsap.timeline();
@@ -178,16 +190,11 @@
     },
     intro2(el) {
       const tl = gsap.timeline();
-      const count = el.querySelector('.count');
-      const num = { v: 0 };
       // 제목·설명·회색 카드(제목 포함)는 처음부터 고정
       tl.from(q(el, '.news'), { opacity: 0, y: 60, rotate: (i) => [-4, 3, -2][i], duration: 0.7, ease: 'back.out(1.6)', stagger: 0.15 }, 0.7)
-        .from(q(el, '.bar'), { scaleY: 0, duration: 1.0, ease: 'power3.out', stagger: 0.25 }, 0.8)
-        .from(q(el, '.chart-line-clip'), { clipPath: 'inset(0 100% 0 0)', duration: 0.9, ease: 'power2.inOut' }, 1.4)
-        .from(q(el, '.bar-dot'), { scale: 0, duration: 0.4, ease: 'back.out(3)' }, 2.0)
-        .from(q(el, '.percent'), { opacity: 0, scale: 0.6, duration: 0.5, ease: 'back.out(2.5)' }, 1.5)
-        .to(num, { v: 449, duration: 1.2, ease: 'power2.out', onUpdate: () => { count.textContent = '+' + Math.round(num.v); } }, 1.5)
         .from(q(el, '.quote'), { opacity: 0, x: 60, duration: 0.7, ease: 'power3.out', stagger: 0.18 }, 0.8);
+      // 세로 화면: 출하량 그래프는 카드를 넘겨 볼 때마다 따로 재생 (startMobile)
+      if (!MOBILE) chartIn(el, tl, 0.7);
       return [tl];
     },
     bg1(el) {
@@ -548,7 +555,19 @@
       sels.forEach((s) => { const e = slide.querySelector(s); if (e) d.appendChild(e); });
       return d;
     };
-    swipe('.s-intro2', [...document.querySelectorAll('.s-intro2 .card')], '.card');
+    const row2 = swipe('.s-intro2', [...document.querySelectorAll('.s-intro2 .card')], '.card');
+    // 출하량 카드가 보일 때마다 그래프 애니메이션을 처음부터
+    const chartCard = row2 && row2.children[1];
+    if (chartCard && 'IntersectionObserver' in window) {
+      let ctl = null;
+      new IntersectionObserver((ents) => ents.forEach((e) => {
+        if (e.intersectionRatio >= 0.6 && !ctl) {
+          ctl = chartIn(chartCard, gsap.timeline(), 0);
+        } else if (e.intersectionRatio < 0.5 && ctl) {
+          ctl.progress(1).revert(); ctl = null; chartCard.querySelector('.count').textContent = '+449';
+        }
+      }), { root: row2, threshold: [0, 0.25, 0.5, 0.6, 0.8, 1] }).observe(chartCard);
+    }
     const bg2 = document.querySelector('.s-bg2');
     if (bg2) {
       const c1 = col(bg2, ['.ai-char', '.calm-ai']);
