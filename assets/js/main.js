@@ -525,7 +525,7 @@
       sels.forEach((s) => { const e = slide.querySelector(s); if (e) d.appendChild(e); });
       return d;
     };
-    const intro2Row = swipe('.s-intro2', [...document.querySelectorAll('.s-intro2 .card')], '.card');
+    swipe('.s-intro2', [...document.querySelectorAll('.s-intro2 .card')], '.card');
     const bg2 = document.querySelector('.s-bg2');
     if (bg2) {
       const c1 = col(bg2, ['.ai-char', '.calm-ai']);
@@ -590,11 +590,6 @@
       });
     };
     window.addEventListener('scroll', onScroll, { passive: true });
-    // 개요-2는 가운데 카드부터 보이게
-    if (intro2Row) requestAnimationFrame(() => {
-      const mid = intro2Row.children[1];
-      if (mid) intro2Row.scrollLeft = mid.offsetLeft - (intro2Row.clientWidth - mid.offsetWidth) / 2;
-    });
     const nav = document.createElement('nav');
     nav.className = 'm-nav';
     nav.setAttribute('aria-label', '섹션');
