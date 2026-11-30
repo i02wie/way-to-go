@@ -99,13 +99,6 @@
       tl.to(track, { x: -to.sub * CONTENT_W, duration: reduceMotion ? 0 : 0.9, ease: 'power3.inOut' }, 0);
     }
     setDots(to.sec, to.sub);
-    // 넘어갈 때: 나가는 장면은 살짝 흐려지고, 들어오는 장면은 살짝 당겨지며 또렷해짐
-    if (!reduceMotion) {
-      const outEl = slideEl(from.sec, from.sub), inEl = slideEl(to.sec, to.sub);
-      tl.to(outEl, { opacity: 0.25, scale: 0.97, duration: dur * 0.8, ease: 'power2.in' }, 0)
-        .fromTo(inEl, { opacity: 0.25, scale: 1.05 }, { opacity: 1, scale: 1, duration: dur * 1.15, ease: 'power3.out', immediateRender: true }, 0.05)
-        .add(() => gsap.set([outEl, inEl], { clearProps: 'opacity,transform' }));
-    }
     tl.add(() => enter(slideEl(to.sec, to.sub)), reduceMotion ? 0 : dur * 0.45);
 
     pos = target;
@@ -197,6 +190,7 @@
     },
     intro2(el) {
       const tl = gsap.timeline();
+      if (MOBILE) return [tl]; // 세로 화면: 카드를 넘길 때마다 따로 재생 (startMobile)
       // 제목·설명·회색 카드(제목 포함)는 처음부터 고정
       tl.from(q(el, '.news'), { opacity: 0, y: 60, rotate: (i) => [-4, 3, -2][i], duration: 0.7, ease: 'back.out(1.6)', stagger: 0.15 }, 0.7)
         .from(q(el, '.quote'), { opacity: 0, x: 60, duration: 0.7, ease: 'power3.out', stagger: 0.18 }, 0.8);
@@ -221,7 +215,7 @@
   intros.bg2 = (el) => {
     const tl = gsap.timeline();
     // 제목·설명, 원 그라데이션은 피그마 그대로 고정
-    tl.from(q(el, '.ring'), { opacity: 0, scale: 0.6, duration: 1.4, ease: 'power3.out', stagger: 0.12 }, 0.1)
+    if (!MOBILE) tl.from(q(el, '.ring'), { opacity: 0, scale: 0.6, duration: 1.4, ease: 'power3.out', stagger: 0.12 }, 0.1)
       .from(q(el, '.calm-woman'), { opacity: 0, duration: 1.6, ease: 'power1.out' }, 0.7)
       .from(q(el, '.ai-char'), { opacity: 0, y: 30, duration: 0.9, ease: 'power3.out' }, 0.6)
       .from(q(el, '.calm-col > *'), { opacity: 0, y: 24, duration: 0.6, ease: 'power3.out', stagger: 0.1 }, 1.0);
@@ -344,6 +338,7 @@
 
   intros.prop3 = (el) => {
     const tl = gsap.timeline();
+    if (MOBILE) return [tl]; // 세로 화면: 카드를 넘길 때마다 따로 재생 (startMobile)
     headIn(tl, el);
     // 섹션별 배경과 제목은 고정
     tl.from(q(el, '.p3-ill'), { opacity: 0, y: 20, duration: 0.9, ease: 'power2.out', stagger: 0.15 }, 0.9)
@@ -563,18 +558,6 @@
       return d;
     };
     const row2 = swipe('.s-intro2', [...document.querySelectorAll('.s-intro2 .card')], '.card');
-    // 출하량 카드가 보일 때마다 그래프 애니메이션을 처음부터
-    const chartCard = row2 && row2.children[1];
-    if (chartCard && 'IntersectionObserver' in window) {
-      let ctl = null;
-      new IntersectionObserver((ents) => ents.forEach((e) => {
-        if (e.intersectionRatio >= 0.6 && !ctl) {
-          ctl = chartIn(chartCard, gsap.timeline(), 0);
-        } else if (e.intersectionRatio < 0.5 && ctl) {
-          ctl.progress(1).revert(); ctl = null; chartCard.querySelector('.count').textContent = '+449';
-        }
-      }), { root: row2, threshold: [0, 0.25, 0.5, 0.6, 0.8, 1] }).observe(chartCard);
-    }
     const bg2 = document.querySelector('.s-bg2');
     if (bg2) {
       const c1 = col(bg2, ['.ai-char', '.calm-ai']);
@@ -584,7 +567,55 @@
       row.append(c1, c2);
       bg2.appendChild(row);
     }
-    swipe('.s-prop3', [...document.querySelectorAll('.s-prop3 .p3-box')], '.p3-box');
+    const row3 = swipe('.s-prop3', [...document.querySelectorAll('.s-prop3 .p3-box')], '.p3-box');
+
+    // 옆으로 넘기는 카드: 카드가 화면에 들어올 때마다 저마다의 등장 애니메이션을 처음부터
+    const cardAnims = [];
+    const addCard = (el, make, after) => { if (el) cardAnims.push({ el, make, after, tl: null }); };
+    if (row2) {
+      const [k1, k2, k3] = row2.children;
+      addCard(k1, (c) => gsap.timeline().from(q(c, '.news'), { opacity: 0, y: 60, rotate: (i) => [-4, 3, -2][i], duration: 0.7, ease: 'back.out(1.6)', stagger: 0.15 }, 0.1));
+      addCard(k2, (c) => chartIn(c, gsap.timeline(), 0), (c) => { c.querySelector('.count').textContent = '+449'; });
+      addCard(k3, (c) => gsap.timeline().from(q(c, '.quote'), { opacity: 0, x: 60, duration: 0.7, ease: 'power3.out', stagger: 0.18 }, 0.1));
+    }
+    if (bg2) {
+      const [k1, k2] = bg2.querySelectorAll('.bg2-col');
+      addCard(k1, (c) => gsap.timeline()
+        .from(q(c, '.ai-char'), { opacity: 0, scale: 0.85, duration: 0.9, ease: 'power3.out' }, 0)
+        .from(q(c, '.calm-col > *'), { opacity: 0, y: 24, duration: 0.6, ease: 'power3.out', stagger: 0.1 }, 0.3));
+      addCard(k2, (c) => gsap.timeline()
+        .from(q(c, '.glow'), { opacity: 0, scale: 0.8, duration: 1.2, ease: 'power3.out' }, 0)
+        .from(q(c, '.calm-woman'), { opacity: 0, duration: 1.2, ease: 'power1.out' }, 0.3)
+        .from(q(c, '.calm-col > *'), { opacity: 0, y: 24, duration: 0.6, ease: 'power3.out', stagger: 0.1 }, 0.5));
+    }
+    if (row3) {
+      // 왼쪽: 말풍선이 정신없이 튀어나옴 / 오른쪽: 조용히 떠오름
+      addCard(row3.children[0], (c) => gsap.timeline()
+        .from(q(c, '.p3-ill'), { opacity: 0, y: 20, duration: 0.8, ease: 'power2.out' }, 0)
+        .from(q(c, '.bub'), { opacity: 0, scale: 0.6, duration: 0.45, ease: 'back.out(3)', stagger: 0.18 }, 0.4));
+      addCard(row3.children[1], (c) => gsap.timeline()
+        .from(q(c, '.p3-ill'), { opacity: 0, y: 20, duration: 0.8, ease: 'power2.out' }, 0)
+        .from(q(c, '.bub'), { opacity: 0, y: 24, duration: 1.1, ease: 'power2.out', stagger: 0.35 }, 0.5));
+    }
+    const checkCards = () => {
+      const vh = window.innerHeight;
+      cardAnims.forEach((a) => {
+        const r = a.el.getBoundingClientRect(), rr = a.el.parentElement.getBoundingClientRect();
+        const h = Math.max(0, Math.min(r.right, rr.right) - Math.max(r.left, rr.left)) / (r.width || 1);
+        const vIn = r.top < vh * 0.85 && r.bottom > vh * 0.1;
+        if (h >= 0.6 && vIn) {
+          if (!a.tl) a.tl = a.make(a.el);
+        } else if (a.tl && (h < 0.5 || r.bottom < 0 || r.top > vh)) {
+          a.tl.progress(1).revert(); a.tl = null;
+          a.after && a.after(a.el);
+        }
+      });
+    };
+    let cardRaf = 0;
+    const queueCards = () => { if (!cardRaf) cardRaf = requestAnimationFrame(() => { cardRaf = 0; checkCards(); }); };
+    window.addEventListener('scroll', queueCards, { passive: true });
+    document.querySelectorAll('.m-swipe').forEach((r) => r.addEventListener('scroll', queueCards, { passive: true }));
+    queueCards();
 
     // 배경-3 문구: 스크롤 방향에 따라 "어떤 도움을 제공해야" ↔ "언제, 어떻게 물러나야"
     const bg3 = document.querySelector('.s-bg3');
@@ -696,25 +727,6 @@
     }, { threshold: 0.25 });
     document.querySelectorAll('.slide[data-slide]').forEach((el) => slideObs.observe(el));
 
-    // 다음 장면으로 내려갈 때: 장면 전체가 아래에서 살짝 떠오르며 나타남 (위로 올릴 땐 그대로)
-    if (!reduceMotion) {
-      const vh0 = window.innerHeight;
-      const scenes = [...document.querySelectorAll('.slide[data-slide]')].slice(1);
-      scenes.forEach((el) => { if (el.getBoundingClientRect().top > vh0 * 0.92) { gsap.set(el, { opacity: 0, y: 70 }); el._hidden = true; } });
-      const sceneObs = new IntersectionObserver((entries) => {
-        entries.forEach((en) => {
-          const el = en.target;
-          if (en.isIntersecting && el._hidden) {
-            el._hidden = false;
-            gsap.to(el, { opacity: 1, y: 0, duration: 0.9, ease: 'power3.out', overwrite: true, clearProps: 'opacity,transform' });
-          } else if (!en.isIntersecting && en.boundingClientRect.top > 0 && !el._hidden) {
-            el._hidden = true;
-            gsap.set(el, { opacity: 0, y: 70, overwrite: true });
-          }
-        });
-      }, { rootMargin: '0px 0px -8% 0px' });
-      scenes.forEach((el) => sceneObs.observe(el));
-    }
   }
 
   function start() {
