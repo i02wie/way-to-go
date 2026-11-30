@@ -99,7 +99,8 @@
       tl.to(track, { x: -to.sub * CONTENT_W, duration: reduceMotion ? 0 : 0.9, ease: 'power3.inOut' }, 0);
     }
     setDots(to.sec, to.sub);
-    tl.add(() => enter(slideEl(to.sec, to.sub)), reduceMotion ? 0 : dur * 0.45);
+    // 등장 애니메이션의 "처음 상태(숨김)"를 장면이 들어오기 전에 바로 적용해야, 넘길 때 완성된 모습이 잠깐 보였다 사라지지 않음
+    enter(slideEl(to.sec, to.sub));
 
     pos = target;
     current = to;
