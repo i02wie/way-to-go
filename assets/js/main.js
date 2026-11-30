@@ -423,6 +423,8 @@
   // 시나리오: 6가지 순간 영상 캐러셀 (가운데 카드 + 양옆 살짝 보임)
   // 영상은 assets/video/scenario-1.mp4 ~ scenario-6.mp4 로 넣으면 자동으로 재생됨
   const SC_PITCH = 1088, SC_HOLD = 4.8;
+  // 가로 화면: 가운데 영상은 더 크게, 양옆은 더 작게 (세로 화면은 그대로)
+  const SC_MAIN = MOBILE ? 1 : 1.15, SC_SIDE = MOBILE ? 0.94 : 0.78;
   intros.scen = (el) => {
     const cards = [...q(el, '.sc-card')];
     const caps = [...q(el, '.sc-cap')];
@@ -431,6 +433,8 @@
     const offOf = (i) => { let o = ((i - cur) % N + N) % N; if (o > 3) o -= N; return o; };
     caps.forEach((c) => gsap.set(c.children, { rotation: -5, transformOrigin: '0 0' }));
     gsap.set(caps, { autoAlpha: 0 });
+    // 자막은 가운데 카드 왼쪽 아래 모서리를 따라감 (카드 중심 1070,384 기준으로 같이 커짐)
+    if (SC_MAIN !== 1) gsap.set(caps, { x: (789 - 1070) * (SC_MAIN - 1), y: (715 - 384) * (SC_MAIN - 1) });
 
     cards.forEach((card) => {
       const v = card.querySelector('video');
@@ -471,7 +475,7 @@
         const prevO = +(c.dataset.off ?? o);
         c.dataset.off = o;
         const jump = Math.abs(prevO - o) > 1;
-        const vars = { x: o * SC_PITCH, scale: o === 0 ? 1 : 0.94, opacity: Math.abs(o) <= 1 ? 1 : 0 };
+        const vars = { x: o * SC_PITCH, scale: o === 0 ? SC_MAIN : SC_SIDE, opacity: Math.abs(o) <= 1 ? 1 : 0 };
         if (!animate || jump) gsap.set(c, vars);
         else gsap.to(c, { ...vars, duration: 0.9, ease: 'power3.inOut', overwrite: true });
       });
@@ -573,12 +577,17 @@
       return d;
     };
     const row2 = swipe('.s-intro2', [...document.querySelectorAll('.s-intro2 .card')], '.card');
-    // 두 카드 줄: 화면에 있는 동안 1번 ↔ 2번 카드를 계속 번갈아 보여 줌 (직접 만지면 잠시 멈췄다가 다시 시작)
+    // 옆으로 넘기는 줄: 화면에 있는 동안 카드를 한 장씩 오른쪽 끝까지 갔다가 다시 왼쪽으로, 계속 왔다 갔다 (직접 만지면 잠시 멈췄다가 다시 시작)
     const autoNext = (row) => {
-      let t = null, shown = false;
+      let t = null, shown = false, dir = 1;
       const flip = () => {
-        const atEnd = row.scrollLeft > (row.scrollWidth - row.clientWidth) / 2;
-        row.scrollTo({ left: atEnd ? 0 : row.scrollWidth, behavior: reduceMotion ? 'auto' : 'smooth' });
+        const kids = [...row.children], max = row.scrollWidth - row.clientWidth;
+        const pos = kids.map((k) => Math.min(max, Math.max(0, k.offsetLeft - kids[0].offsetLeft)));
+        let i = 0;
+        pos.forEach((x, j) => { if (Math.abs(x - row.scrollLeft) < Math.abs(pos[i] - row.scrollLeft)) i = j; });
+        if (row.scrollLeft >= max - 2) dir = -1; else if (row.scrollLeft <= 2) dir = 1;
+        const n = Math.max(0, Math.min(kids.length - 1, i + dir));
+        row.scrollTo({ left: pos[n], behavior: reduceMotion ? 'auto' : 'smooth' });
         t = setTimeout(flip, 3600);
       };
       const start = (wait) => { clearTimeout(t); t = setTimeout(flip, wait); };
@@ -590,10 +599,11 @@
           shown = true; start(1600);
         } else if (!en.isIntersecting && shown) {
           shown = false; clearTimeout(t);
-          row.scrollLeft = 0; // 다시 내려오면 처음부터
+          row.scrollLeft = 0; dir = 1; // 다시 내려오면 처음부터
         }
       }, { threshold: 0.6 }).observe(row);
     };
+    if (row2) autoNext(row2);
     const bg2 = document.querySelector('.s-bg2');
     if (bg2) {
       const c1 = col(bg2, ['.ai-char', '.calm-ai']);
