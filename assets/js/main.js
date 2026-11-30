@@ -99,6 +99,13 @@
       tl.to(track, { x: -to.sub * CONTENT_W, duration: reduceMotion ? 0 : 0.9, ease: 'power3.inOut' }, 0);
     }
     setDots(to.sec, to.sub);
+    // 넘어갈 때: 나가는 장면은 살짝 흐려지고, 들어오는 장면은 살짝 당겨지며 또렷해짐
+    if (!reduceMotion) {
+      const outEl = slideEl(from.sec, from.sub), inEl = slideEl(to.sec, to.sub);
+      tl.to(outEl, { opacity: 0.25, scale: 0.97, duration: dur * 0.8, ease: 'power2.in' }, 0)
+        .fromTo(inEl, { opacity: 0.25, scale: 1.05 }, { opacity: 1, scale: 1, duration: dur * 1.15, ease: 'power3.out', immediateRender: true }, 0.05)
+        .add(() => gsap.set([outEl, inEl], { clearProps: 'opacity,transform' }));
+    }
     tl.add(() => enter(slideEl(to.sec, to.sub)), reduceMotion ? 0 : dur * 0.45);
 
     pos = target;
@@ -688,6 +695,26 @@
       });
     }, { threshold: 0.25 });
     document.querySelectorAll('.slide[data-slide]').forEach((el) => slideObs.observe(el));
+
+    // 다음 장면으로 내려갈 때: 장면 전체가 아래에서 살짝 떠오르며 나타남 (위로 올릴 땐 그대로)
+    if (!reduceMotion) {
+      const vh0 = window.innerHeight;
+      const scenes = [...document.querySelectorAll('.slide[data-slide]')].slice(1);
+      scenes.forEach((el) => { if (el.getBoundingClientRect().top > vh0 * 0.92) { gsap.set(el, { opacity: 0, y: 70 }); el._hidden = true; } });
+      const sceneObs = new IntersectionObserver((entries) => {
+        entries.forEach((en) => {
+          const el = en.target;
+          if (en.isIntersecting && el._hidden) {
+            el._hidden = false;
+            gsap.to(el, { opacity: 1, y: 0, duration: 0.9, ease: 'power3.out', overwrite: true, clearProps: 'opacity,transform' });
+          } else if (!en.isIntersecting && en.boundingClientRect.top > 0 && !el._hidden) {
+            el._hidden = true;
+            gsap.set(el, { opacity: 0, y: 70, overwrite: true });
+          }
+        });
+      }, { rootMargin: '0px 0px -8% 0px' });
+      scenes.forEach((el) => sceneObs.observe(el));
+    }
   }
 
   function start() {
