@@ -751,3 +751,6 @@ html.m[lang="en"] .v-title { font-size: 44px; line-height: 58px; letter-spacing:
 .m .p4-noti { margin-top: 27px; }
 .m .p4-tobe { padding-top: 122px; }
 .m .p4-calm { height: 768px; }
+/* 가치-1 휴대폰 버튼: 피그마 Mobile 버튼(209×70, 안쪽 여백 28, 아이콘 28, 간격 14) */
+.m .v-home { min-width: 209px; justify-content: center; padding: 0 28px; gap: 14px; line-height: 40px; }
+.m .v-home svg { width: 28px; height: 25px; }
