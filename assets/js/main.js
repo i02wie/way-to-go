@@ -566,6 +566,20 @@
       row.className = 'm-swipe';
       row.append(c1, c2);
       bg2.appendChild(row);
+      // 중요한 건 사람 쪽 카드라, 화면에 들어오면 잠깐 뒤 저절로 옆으로 넘겨 보여 줌 (직접 만지면 멈춤)
+      let autoT = null, shown = false, touched = false;
+      const stop = () => { touched = true; clearTimeout(autoT); };
+      row.addEventListener('pointerdown', stop, { passive: true });
+      row.addEventListener('touchstart', stop, { passive: true });
+      new IntersectionObserver(([en]) => {
+        if (en.isIntersecting && !shown) {
+          shown = true; touched = false;
+          autoT = setTimeout(() => { if (!touched) row.scrollTo({ left: row.scrollWidth, behavior: reduceMotion ? 'auto' : 'smooth' }); }, 1600);
+        } else if (!en.isIntersecting && shown) {
+          shown = false; clearTimeout(autoT);
+          row.scrollLeft = 0; // 다시 내려오면 처음부터
+        }
+      }, { threshold: 0.6 }).observe(row);
     }
     const row3 = swipe('.s-prop3', [...document.querySelectorAll('.s-prop3 .p3-box')], '.p3-box');
 
