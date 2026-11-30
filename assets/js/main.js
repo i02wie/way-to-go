@@ -558,15 +558,8 @@
       return d;
     };
     const row2 = swipe('.s-intro2', [...document.querySelectorAll('.s-intro2 .card')], '.card');
-    const bg2 = document.querySelector('.s-bg2');
-    if (bg2) {
-      const c1 = col(bg2, ['.ai-char', '.calm-ai']);
-      const c2 = col(bg2, ['.glow', '.calm-woman', '.calm-human']);
-      const row = document.createElement('div');
-      row.className = 'm-swipe';
-      row.append(c1, c2);
-      bg2.appendChild(row);
-      // 중요한 건 사람 쪽 카드라, 화면에 들어오면 잠깐 뒤 저절로 옆으로 넘겨 보여 줌 (직접 만지면 멈춤)
+    // 중요한 건 오른쪽 카드라, 줄이 화면에 들어오면 잠깐 뒤 저절로 옆으로 넘겨 보여 줌 (직접 만지면 멈춤)
+    const autoNext = (row) => {
       let autoT = null, shown = false, touched = false;
       const stop = () => { touched = true; clearTimeout(autoT); };
       row.addEventListener('pointerdown', stop, { passive: true });
@@ -580,8 +573,19 @@
           row.scrollLeft = 0; // 다시 내려오면 처음부터
         }
       }, { threshold: 0.6 }).observe(row);
+    };
+    const bg2 = document.querySelector('.s-bg2');
+    if (bg2) {
+      const c1 = col(bg2, ['.ai-char', '.calm-ai']);
+      const c2 = col(bg2, ['.glow', '.calm-woman', '.calm-human']);
+      const row = document.createElement('div');
+      row.className = 'm-swipe';
+      row.append(c1, c2);
+      bg2.appendChild(row);
+      autoNext(row);
     }
     const row3 = swipe('.s-prop3', [...document.querySelectorAll('.s-prop3 .p3-box')], '.p3-box');
+    if (row3) autoNext(row3);
 
     // 옆으로 넘기는 카드: 카드가 화면에 들어올 때마다 저마다의 등장 애니메이션을 처음부터
     const cardAnims = [];
