@@ -242,17 +242,17 @@
     // 1) 아래 검정 글씨 먼저  2) 위 하얀 블럭들  3) 가운데 블럭이 기울어지며 문구가 바뀜
     tl.fromTo(q(el, '.bg-photo'), { scale: 1.1, xPercent: -1.5 }, { scale: 1, xPercent: 0, duration: 3.2, ease: 'power2.out' })
       .from(q(el, '.side-fade'), { opacity: 0, duration: 1.2 }, 0.2)
-      .from(chips, { opacity: 0, y: 30, scale: 0.8, duration: 0.6, ease: 'back.out(2)', stagger: 0.3 }, 1.6);
+      .from(chips, { opacity: 0, y: 30, scale: 0.8, duration: 0.6, ease: 'back.out(2)', stagger: 0.25 }, 0.5);
     // 세로 화면: 문구 전환은 스크롤 방향이 정함 (아래로 → 바뀜, 위로 → 원래대로)
     if (MOBILE) {
       const breathe = gsap.to(q(el, '.bg-photo img'), { scale: 1.04, duration: 9, ease: 'sine.inOut', repeat: -1, yoyo: true, delay: 3.2 });
       el._morphReady = false;
-      const ready = gsap.delayedCall(2.4, () => { el._morphReady = true; });
+      const ready = gsap.delayedCall(1.4, () => { el._morphReady = true; });
       const reset = { revert: () => { el._morphReady = false; el._morphTl && el._morphTl.kill(); el.classList.remove('is-morphed'); gsap.set([morph, from, to], { clearProps: 'all' }); } };
       return [tl, breathe, ready, reset];
     }
     tl
-      .addLabel('morph', 3.4)
+      .addLabel('morph', 2.3)
       .set(morph, { width: fromW }, 'morph')
       .to(morph, { width: toW, rotation: -10, backgroundColor: '#d0e6a3', duration: 0.8, ease: 'back.out(1.7)' }, 'morph')
       .to(after, { x: shift, duration: 0.8, ease: 'back.out(1.7)' }, 'morph')
