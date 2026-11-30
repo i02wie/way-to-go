@@ -491,6 +491,18 @@
       if (o !== 0) goTo(cur + o);
     };
     el.addEventListener('click', onClick);
+    // 세로 화면: 자동 넘김은 그대로 두고, 손가락으로 옆으로 밀어서도 넘김
+    let tx = 0, ty = 0, tOn = false;
+    const onTS = (e) => { const t = e.touches[0]; tx = t.clientX; ty = t.clientY; tOn = true; };
+    const onTE = (e) => {
+      if (!tOn) return; tOn = false;
+      const t = e.changedTouches[0], dx = t.clientX - tx, dy = t.clientY - ty;
+      if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.2) goTo(cur + (dx < 0 ? 1 : -1));
+    };
+    if (MOBILE) {
+      el.addEventListener('touchstart', onTS, { passive: true });
+      el.addEventListener('touchend', onTE, { passive: true });
+    }
 
     cards.forEach((c) => { delete c.dataset.off; });
     place(false);
@@ -503,6 +515,8 @@
         alive = false;
         if (timer) timer.kill();
         el.removeEventListener('click', onClick);
+        el.removeEventListener('touchstart', onTS);
+        el.removeEventListener('touchend', onTE);
         cards.forEach((c) => { const v = c.querySelector('video'); if (v) { v.pause(); v.onended = null; } gsap.killTweensOf(c); gsap.set(c, { clearProps: 'all' }); delete c.dataset.off; });
         caps.forEach((c) => { gsap.killTweensOf(c.children); gsap.set([c, ...c.children], { clearProps: 'all' }); });
       },

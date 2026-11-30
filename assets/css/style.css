@@ -732,3 +732,5 @@ html.m[lang="en"] .v-title { font-size: 44px; line-height: 58px; letter-spacing:
 /* 가치-1 본문: 두 문단 사이 간격 (피그마 Mobile 8px) */
 .pgap { display: block; height: 0; }
 .m .pgap { height: 8px; }
+/* 시나리오 휴대폰: 옆으로 미는 손가락 동작은 캐러셀이 받음 (위아래 스크롤은 그대로) */
+.m .s-scen .sc-stage { touch-action: pan-y; }
