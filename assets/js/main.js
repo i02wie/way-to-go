@@ -372,7 +372,7 @@
     });
     tl
       // To be: 카드가 부드럽게 나타남
-      .from(q(el, '.calm-card, .calm-glow'), { opacity: 0, scale: 0.94, duration: 1.0, ease: 'power2.out' }, 3.6);
+      .from(q(el, '.calm-card, .calm-glow'), { opacity: 0, scale: 0.94, duration: 0.8, ease: 'power2.out' }, 0.6);
 
     // 반복: 오른쪽부터 가루처럼 파사삭 부서져 사라졌다가 다시 나타남
     const card = el.querySelector('.calm-card');
@@ -404,7 +404,7 @@
       d.style.top = (card.offsetTop + d.dataset.fy * card.offsetHeight) + 'px';
     });
     const SWEEP = 1.5;
-    const loop = gsap.timeline({ repeat: -1, repeatDelay: 0, delay: 5.2 });
+    const loop = gsap.timeline({ repeat: -1, repeatDelay: 0, delay: 4.4 });
     loop.fromTo(card, { '--cut': '-8%' }, { '--cut': '100%', duration: SWEEP, ease: 'none' }, 0)
       .to(glow, { opacity: 0, duration: SWEEP, ease: 'power1.in' }, 0);
     bits.forEach((d) => {
@@ -573,18 +573,23 @@
       return d;
     };
     const row2 = swipe('.s-intro2', [...document.querySelectorAll('.s-intro2 .card')], '.card');
-    // 중요한 건 오른쪽 카드라, 줄이 화면에 들어오면 잠깐 뒤 저절로 옆으로 넘겨 보여 줌 (직접 만지면 멈춤)
+    // 두 카드 줄: 화면에 있는 동안 1번 ↔ 2번 카드를 계속 번갈아 보여 줌 (직접 만지면 잠시 멈췄다가 다시 시작)
     const autoNext = (row) => {
-      let autoT = null, shown = false, touched = false;
-      const stop = () => { touched = true; clearTimeout(autoT); };
-      row.addEventListener('pointerdown', stop, { passive: true });
-      row.addEventListener('touchstart', stop, { passive: true });
+      let t = null, shown = false;
+      const flip = () => {
+        const atEnd = row.scrollLeft > (row.scrollWidth - row.clientWidth) / 2;
+        row.scrollTo({ left: atEnd ? 0 : row.scrollWidth, behavior: reduceMotion ? 'auto' : 'smooth' });
+        t = setTimeout(flip, 3600);
+      };
+      const start = (wait) => { clearTimeout(t); t = setTimeout(flip, wait); };
+      const pause = () => { if (shown) start(6000); };
+      row.addEventListener('pointerdown', pause, { passive: true });
+      row.addEventListener('touchstart', pause, { passive: true });
       new IntersectionObserver(([en]) => {
         if (en.isIntersecting && !shown) {
-          shown = true; touched = false;
-          autoT = setTimeout(() => { if (!touched) row.scrollTo({ left: row.scrollWidth, behavior: reduceMotion ? 'auto' : 'smooth' }); }, 1600);
+          shown = true; start(1600);
         } else if (!en.isIntersecting && shown) {
-          shown = false; clearTimeout(autoT);
+          shown = false; clearTimeout(t);
           row.scrollLeft = 0; // 다시 내려오면 처음부터
         }
       }, { threshold: 0.6 }).observe(row);
@@ -751,13 +756,24 @@
     panels.forEach((p) => secObs.observe(p));
 
     // 화면에 들어오면 등장 애니메이션 (한 번만)
+    // 표지·개요는 화면을 벗어나면 처음 상태로 돌려놓아, 다시 보일 때마다(위로든 아래로든) 새로 등장
+    const REPLAY = new Set(['cover', 'intro1', 'intro2']);
     const slideObs = new IntersectionObserver((entries) => {
       entries.forEach((en) => {
-        if (!en.isIntersecting) return;
-        slideObs.unobserve(en.target);
-        enter(en.target);
+        const el = en.target, replay = REPLAY.has(el.dataset.slide);
+        if (!en.isIntersecting) {
+          if (replay && running.has(el)) {
+            const anims = running.get(el);
+            running.delete(el);
+            anims.forEach((a) => (a.revert ? a.revert() : a.kill()));
+          }
+          return;
+        }
+        if (en.intersectionRatio < 0.25 || running.has(el)) return;
+        if (!replay) slideObs.unobserve(el);
+        enter(el);
       });
-    }, { threshold: 0.25 });
+    }, { threshold: [0, 0.25] });
     document.querySelectorAll('.slide[data-slide]').forEach((el) => slideObs.observe(el));
 
   }
