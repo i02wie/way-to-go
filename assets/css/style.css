@@ -734,3 +734,20 @@ html.m[lang="en"] .v-title { font-size: 44px; line-height: 58px; letter-spacing:
 .m .pgap { height: 8px; }
 /* 시나리오 휴대폰: 옆으로 미는 손가락 동작은 캐러셀이 받음 (위아래 스크롤은 그대로) */
 .m .s-scen .sc-stage { touch-action: pan-y; }
+/* 피그마 Mobile 제안-1 이후 수정 반영 (2026-11-30) */
+.m .s-prop1 { height: 1258px; padding: 223px 40px 0; }
+.m .s-prop1 .prop-word { margin-top: 0; }
+.m .s-prop1 .prop-sub { margin-top: 8px; font-weight: 500; }
+.m .s-prop1 .prop-slogan { margin-top: 74px; letter-spacing: -3px; }
+.m .s-prop1 .pb2 { margin-top: 74px; }
+.m .s-prop2 .cap-k { letter-spacing: -1.2px; }
+.m .s-prop2 .cap-t { letter-spacing: -1.4px; }
+.m .p4-noti { margin-top: 30px; }
+.m .calm-card, .m .calm-glow { top: 227px; }
+.m .s-prop1 { justify-content: flex-start; }
+.m .p4-tobe { padding-top: 119px; }
+.m .calm-card, .m .calm-glow { top: 226px; }
+.m .p4-calm { height: 764px; }
+.m .p4-noti { margin-top: 27px; }
+.m .p4-tobe { padding-top: 122px; }
+.m .p4-calm { height: 768px; }
