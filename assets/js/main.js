@@ -805,6 +805,42 @@
     setDots(current.sec, current.sub);
     enter(slideEl(current.sec, current.sub));
   }
+  /* ---------- 가로 화면: 5분 동안 아무 조작이 없으면 한글 표지로 돌아감 ---------- */
+  // 영상·자동 넘김 같은 자동 애니메이션은 조작으로 치지 않음. 클릭·키·휠·터치·마우스 움직임만 셈.
+  const IDLE_MS = 5 * 60 * 1000;
+  let idleTimer = 0;
+  function resetIdle() {
+    clearTimeout(idleTimer);
+    idleTimer = setTimeout(goHomeIdle, IDLE_MS);
+  }
+  function goHomeIdle() {
+    const L = window.WTG_LANG;
+    const needLang = L && L.get() !== 'ko';
+    if (pos === 0 && !needLang) { resetIdle(); return; }
+    if (busy) { idleTimer = setTimeout(goHomeIdle, 1500); return; }
+    if (!needLang) { go(0); resetIdle(); return; }
+    // 영어였으면 화면을 살짝 어둡게 했다가 한글로 바꾸고 표지로 이동
+    const fade = reduceMotion ? 0 : 0.35;
+    gsap.to(stage, {
+      opacity: 0, duration: fade, ease: 'power1.in',
+      onComplete: () => {
+        L.apply('ko');
+        go(0);
+        gsap.to(stage, { opacity: 1, duration: reduceMotion ? 0 : 0.6, ease: 'power1.out' });
+      },
+    });
+    resetIdle();
+  }
+  if (!MOBILE) {
+    let lastMove = 0;
+    ['pointerdown', 'keydown', 'wheel', 'touchstart'].forEach((t) => window.addEventListener(t, resetIdle, { passive: true, capture: true }));
+    window.addEventListener('pointermove', () => {
+      const now = Date.now();
+      if (now - lastMove > 1000) { lastMove = now; resetIdle(); }
+    }, { passive: true });
+    resetIdle();
+  }
+
   if (document.fonts && document.fonts.ready) {
     Promise.race([document.fonts.ready, new Promise((r) => setTimeout(r, 1500))]).then(start);
   } else start();
