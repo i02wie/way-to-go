@@ -144,7 +144,7 @@
     if (end) tracking = false;
     if (swiped) return;
     const dx = x - sx, dy = y - sy;
-    const min = Math.max(24, Math.min(window.innerWidth, window.innerHeight) * (end ? 0.03 : 0.045));
+    const min = Math.max(20, Math.min(window.innerWidth, window.innerHeight) * (end ? 0.02 : 0.03));
     if (Math.max(Math.abs(dx), Math.abs(dy)) < min) return;
     const now = Date.now();
     if (now < swipeLock) return;
@@ -419,14 +419,14 @@
       dust.className = 'calm-dust';
       dust.setAttribute('aria-hidden', 'true');
       const cols = ['#fff', '#fff', '#fff', '#f2f2f2', '#e4ffa1', '#c9c9c9'];
-      for (let n = 0; n < (LITE ? 110 : 380); n++) {
+      for (let n = 0; n < (LITE ? 60 : 380); n++) {
         const fx = Math.random(), fy = Math.random();
         // 둥근 모서리 밖 점은 버림
         const r = 40 / 738, ry = 40 / 229;
         const cx = Math.min(Math.max(fx, r), 1 - r), cy = Math.min(Math.max(fy, ry), 1 - ry);
         if (((fx - cx) / r) ** 2 + ((fy - cy) / ry) ** 2 > 1) { n--; continue; }
         const d = document.createElement('i');
-        const sz = (LITE ? 10 : 6) + Math.random() * 12;
+        const sz = (LITE ? 12 : 6) + Math.random() * 14;
         d.style.cssText = `width:${sz}px;height:${sz}px;background:${cols[n % cols.length]}`;
         d.dataset.fx = fx; d.dataset.fy = fy;
         dust.appendChild(d);
