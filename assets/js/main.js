@@ -130,18 +130,45 @@
     d > 0 ? next() : prev();
   }, { passive: false });
 
-  let sx = 0, sy = 0, tracking = false;
-  viewport.addEventListener('pointerdown', (e) => { sx = e.clientX; sy = e.clientY; tracking = true; });
-  viewport.addEventListener('pointerup', (e) => {
+  // 스와이프: 스탠바이미(webOS) 웹뷰는 터치가 touch / pointer / mouse 중 어느 것으로 올지 기기마다 달라서
+  // 셋 다 듣고, 손을 떼기 전에 일정 거리 이상 밀리면 바로 넘김 (중간에 pointercancel 이 와도 넘어가도록)
+  let sx = 0, sy = 0, tracking = false, swiped = false, swipeLock = 0;
+  const swipeStart = (x, y) => { if (MOBILE) return; sx = x; sy = y; tracking = true; swiped = false; };
+  const swipeCheck = (x, y, end) => {
     if (!tracking || MOBILE) return;
-    tracking = false;
-    const dx = e.clientX - sx, dy = e.clientY - sy;
-    const min = Math.min(window.innerWidth, window.innerHeight) * 0.06;
+    if (end) tracking = false;
+    if (swiped) return;
+    const dx = x - sx, dy = y - sy;
+    const min = Math.max(30, Math.min(window.innerWidth, window.innerHeight) * (end ? 0.04 : 0.07));
     if (Math.max(Math.abs(dx), Math.abs(dy)) < min) return;
+    const now = Date.now();
+    if (now < swipeLock) return;
+    swiped = true;
+    swipeLock = now + 450;
     const d = Math.abs(dx) > Math.abs(dy) ? dx : dy;
     d < 0 ? next() : prev();
-  });
-  viewport.addEventListener('pointercancel', () => { tracking = false; });
+  };
+  const pt = (e) => (e.changedTouches && e.changedTouches[0]) || (e.touches && e.touches[0]) || e;
+  const opts = { passive: true, capture: true };
+  window.addEventListener('touchstart', (e) => { const t = pt(e); swipeStart(t.clientX, t.clientY); }, opts);
+  window.addEventListener('touchmove', (e) => {
+    if (!MOBILE && e.cancelable) e.preventDefault();
+    const t = pt(e); swipeCheck(t.clientX, t.clientY, false);
+  }, { passive: false, capture: true });
+  window.addEventListener('touchend', (e) => { const t = pt(e); swipeCheck(t.clientX, t.clientY, true); }, opts);
+  window.addEventListener('touchcancel', () => { tracking = false; }, opts);
+  window.addEventListener('pointerdown', (e) => { if (e.pointerType !== 'touch' || !tracking) swipeStart(e.clientX, e.clientY); }, opts);
+  window.addEventListener('pointermove', (e) => { if (e.buttons || e.pointerType === 'touch') swipeCheck(e.clientX, e.clientY, false); }, opts);
+  window.addEventListener('pointerup', (e) => swipeCheck(e.clientX, e.clientY, true), opts);
+  if (!window.PointerEvent) {
+    window.addEventListener('mousedown', (e) => swipeStart(e.clientX, e.clientY), opts);
+    window.addEventListener('mousemove', (e) => { if (e.buttons) swipeCheck(e.clientX, e.clientY, false); }, opts);
+    window.addEventListener('mouseup', (e) => swipeCheck(e.clientX, e.clientY, true), opts);
+  }
+  // 이미지·글자를 끌면 브라우저 기본 끌기가 시작돼 스와이프가 끊기므로 막음
+  window.addEventListener('dragstart', (e) => { if (!MOBILE) e.preventDefault(); }, true);
+  // 스와이프로 넘긴 직후 손 뗄 때 생기는 클릭(카드·버튼 눌림)은 무시
+  window.addEventListener('click', (e) => { if (swiped && !MOBILE) { e.stopPropagation(); e.preventDefault(); swiped = false; } }, true);
 
   tabs.forEach((t) => t.addEventListener('click', () => {
     if (MOBILE) return;

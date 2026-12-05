@@ -21,7 +21,7 @@
 html, body { height: 100%; overflow: hidden; background: var(--grey-light2); color: var(--black); }
 body { font-family: var(--f-pre); -webkit-font-smoothing: antialiased; word-break: keep-all; }
 button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
-img { display: block; max-width: none; }
+img { display: block; max-width: none; -webkit-user-drag: none; }
 
 /* ---------- 화면 맞춤: 2560×1440 무대를 화면 크기에 맞게 축소/확대 ---------- */
 .viewport { position: fixed; inset: 0; overflow: hidden; touch-action: none; user-select: none; -webkit-user-select: none; }
