@@ -6,6 +6,10 @@
   const viewport = document.getElementById('viewport');
   const panels = [...document.querySelectorAll('.panel')];
   const tabs = [...document.querySelectorAll('.tab')];
+  // 스탠바이미(webOS) 등 느린 TV 기기: 무거운 흐림 효과·그림자를 빼서 가볍게
+  const LITE = /Web0S|webOS|SmartTV|NetCast/i.test(navigator.userAgent) || /[?&]lite\b/.test(location.search);
+  document.documentElement.classList.toggle('lite', LITE);
+  const blur = (px) => (LITE ? {} : { filter: `blur(${px}px)` });
 
   /* ---------- 화면 모드: 가로 = 2560×1440 무대, 세로 = 위아래 스크롤 ---------- */
   const MOBILE_W = 780; // 세로 화면은 폭 780px 기준으로 만들고 화면 폭에 맞게 확대/축소
@@ -57,7 +61,7 @@
   });
 
   let pos = 0;
-  let busy = false;
+  let busy = false, queued = 0;
   let current = { sec: 0, sub: 0 };
 
   function setTabs(sec) {
@@ -79,14 +83,15 @@
 
   /* ---------- 이동 ---------- */
   function go(target) {
-    if (target < 0 || target >= order.length || target === pos || busy) return;
+    if (target < 0 || target >= order.length || target === pos) return;
+    if (busy) { queued = target - pos > 0 ? 1 : -1; return; } // 넘기는 중에 또 밀면 끝나자마자 이어서 넘김
     const from = order[pos];
     const to = order[target];
     busy = true;
     leave(slideEl(from.sec, from.sub));
 
-    const dur = reduceMotion ? 0 : 1.0;
-    const tl = gsap.timeline({ onComplete: () => { busy = false; } });
+    const dur = reduceMotion ? 0 : (LITE ? 0.75 : 1.0);
+    const tl = gsap.timeline({ onComplete: () => { busy = false; const qd = queued; queued = 0; if (qd) go(pos + qd); } });
 
     if (from.sec !== to.sec) {
       const track = panels[to.sec].querySelector('.track');
@@ -96,7 +101,7 @@
         .fromTo(panels[to.sec], { width: 0 }, { width: CONTENT_W, duration: dur, ease: 'power3.inOut' }, 0);
     } else {
       const track = panels[to.sec].querySelector('.track');
-      tl.to(track, { x: -to.sub * CONTENT_W, duration: reduceMotion ? 0 : 0.9, ease: 'power3.inOut' }, 0);
+      tl.to(track, { x: -to.sub * CONTENT_W, duration: reduceMotion ? 0 : (LITE ? 0.7 : 0.9), ease: 'power3.inOut' }, 0);
     }
     setDots(to.sec, to.sub);
     // 등장 애니메이션의 "처음 상태(숨김)"를 장면이 들어오기 전에 바로 적용해야, 넘길 때 완성된 모습이 잠깐 보였다 사라지지 않음
@@ -130,18 +135,45 @@
     d > 0 ? next() : prev();
   }, { passive: false });
 
-  let sx = 0, sy = 0, tracking = false;
-  viewport.addEventListener('pointerdown', (e) => { sx = e.clientX; sy = e.clientY; tracking = true; });
-  viewport.addEventListener('pointerup', (e) => {
+  // 스와이프: 스탠바이미(webOS) 웹뷰는 터치가 touch / pointer / mouse 중 어느 것으로 올지 기기마다 달라서
+  // 셋 다 듣고, 손을 떼기 전에 일정 거리 이상 밀리면 바로 넘김 (중간에 pointercancel 이 와도 넘어가도록)
+  let sx = 0, sy = 0, tracking = false, swiped = false, swipeLock = 0;
+  const swipeStart = (x, y) => { if (MOBILE) return; sx = x; sy = y; tracking = true; swiped = false; };
+  const swipeCheck = (x, y, end) => {
     if (!tracking || MOBILE) return;
-    tracking = false;
-    const dx = e.clientX - sx, dy = e.clientY - sy;
-    const min = Math.min(window.innerWidth, window.innerHeight) * 0.06;
+    if (end) tracking = false;
+    if (swiped) return;
+    const dx = x - sx, dy = y - sy;
+    const min = Math.max(20, Math.min(window.innerWidth, window.innerHeight) * (end ? 0.02 : 0.03));
     if (Math.max(Math.abs(dx), Math.abs(dy)) < min) return;
+    const now = Date.now();
+    if (now < swipeLock) return;
+    swiped = true;
+    swipeLock = now + 250;
     const d = Math.abs(dx) > Math.abs(dy) ? dx : dy;
     d < 0 ? next() : prev();
-  });
-  viewport.addEventListener('pointercancel', () => { tracking = false; });
+  };
+  const pt = (e) => (e.changedTouches && e.changedTouches[0]) || (e.touches && e.touches[0]) || e;
+  const opts = { passive: true, capture: true };
+  window.addEventListener('touchstart', (e) => { const t = pt(e); swipeStart(t.clientX, t.clientY); }, opts);
+  window.addEventListener('touchmove', (e) => {
+    if (!MOBILE && e.cancelable) e.preventDefault();
+    const t = pt(e); swipeCheck(t.clientX, t.clientY, false);
+  }, { passive: false, capture: true });
+  window.addEventListener('touchend', (e) => { const t = pt(e); swipeCheck(t.clientX, t.clientY, true); }, opts);
+  window.addEventListener('touchcancel', () => { tracking = false; }, opts);
+  window.addEventListener('pointerdown', (e) => { if (e.pointerType !== 'touch' || !tracking) swipeStart(e.clientX, e.clientY); }, opts);
+  window.addEventListener('pointermove', (e) => { if (e.buttons || e.pointerType === 'touch') swipeCheck(e.clientX, e.clientY, false); }, opts);
+  window.addEventListener('pointerup', (e) => swipeCheck(e.clientX, e.clientY, true), opts);
+  if (!window.PointerEvent) {
+    window.addEventListener('mousedown', (e) => swipeStart(e.clientX, e.clientY), opts);
+    window.addEventListener('mousemove', (e) => { if (e.buttons) swipeCheck(e.clientX, e.clientY, false); }, opts);
+    window.addEventListener('mouseup', (e) => swipeCheck(e.clientX, e.clientY, true), opts);
+  }
+  // 이미지·글자를 끌면 브라우저 기본 끌기가 시작돼 스와이프가 끊기므로 막음
+  window.addEventListener('dragstart', (e) => { if (!MOBILE) e.preventDefault(); }, true);
+  // 스와이프로 넘긴 직후 손 뗄 때 생기는 클릭(카드·버튼 눌림)은 무시
+  window.addEventListener('click', (e) => { if (swiped && !MOBILE) { e.stopPropagation(); e.preventDefault(); swiped = false; } }, true);
 
   tabs.forEach((t) => t.addEventListener('click', () => {
     if (MOBILE) return;
@@ -216,15 +248,18 @@
   intros.bg2 = (el) => {
     const tl = gsap.timeline();
     // 제목·설명, 원 그라데이션은 피그마 그대로 고정
-    if (!MOBILE) tl.from(q(el, '.ring'), { opacity: 0, scale: 0.6, duration: 1.4, ease: 'power3.out', stagger: 0.12 }, 0.1)
+    if (!MOBILE) tl.from(q(el, '.ring'), { opacity: 0, scale: LITE ? 1 : 0.6, duration: 1.4, ease: 'power3.out', stagger: 0.12 }, 0.1)
       .from(q(el, '.calm-woman'), { opacity: 0, duration: 1.6, ease: 'power1.out' }, 0.7)
       .from(q(el, '.ai-char'), { opacity: 0, y: 30, duration: 0.9, ease: 'power3.out' }, 0.6)
       .from(q(el, '.calm-col > *'), { opacity: 0, y: 24, duration: 0.6, ease: 'power3.out', stagger: 0.1 }, 1.0);
     // 계속 움직이는 효과: 점선 원이 천천히 돌고, 빛이 숨 쉬듯 커졌다 작아짐, AI 캐릭터는 살짝 떠 있음
+    // 스탠바이미(가벼운 모드)에선 큰 원 3개 회전은 빼고 (화면 전체를 매 프레임 다시 그려서 버벅임)
     const loops = [
-      gsap.to(q(el, '.ring-1'), { rotation: 360, duration: 240, ease: 'none', repeat: -1 }),
-      gsap.to(q(el, '.ring-2'), { rotation: -360, duration: 160, ease: 'none', repeat: -1 }),
-      gsap.to(q(el, '.ring-3'), { rotation: 360, duration: 120, ease: 'none', repeat: -1 }),
+      ...(LITE ? [] : [
+        gsap.to(q(el, '.ring-1'), { rotation: 360, duration: 240, ease: 'none', repeat: -1 }),
+        gsap.to(q(el, '.ring-2'), { rotation: -360, duration: 160, ease: 'none', repeat: -1 }),
+        gsap.to(q(el, '.ring-3'), { rotation: 360, duration: 120, ease: 'none', repeat: -1 }),
+      ]),
       gsap.to(q(el, '.ai-char'), { y: -12, duration: 2.4, ease: 'sine.inOut', repeat: -1, yoyo: true, delay: 1.5 }),
     ];
     return [tl, ...loops];
@@ -241,8 +276,9 @@
     el.classList.remove('is-morphed');
     const shift = MOBILE || !after.length ? 0 : morph.offsetLeft + toW + 24 - after[0].offsetLeft;
     // 1) 아래 검정 글씨 먼저  2) 위 하얀 블럭들  3) 가운데 블럭이 기울어지며 문구가 바뀜
-    tl.fromTo(q(el, '.bg-photo'), { scale: 1.1, xPercent: -1.5 }, { scale: 1, xPercent: 0, duration: 3.2, ease: 'power2.out' })
-      .from(q(el, '.side-fade'), { opacity: 0, duration: 1.2 }, 0.2)
+    // 가벼운 모드: 화면 가득한 사진을 확대/이동하지 않음 (넘길 때 버벅임의 주원인)
+    if (!LITE) tl.fromTo(q(el, '.bg-photo'), { scale: 1.1, xPercent: -1.5 }, { scale: 1, xPercent: 0, duration: 3.2, ease: 'power2.out' }, 0);
+    tl.from(q(el, '.side-fade'), { opacity: 0, duration: 1.2 }, 0.2)
       .from(chips, { opacity: 0, y: 30, scale: 0.8, duration: 0.6, ease: 'back.out(2)', stagger: 0.25 }, 0.5);
     // 세로 화면: 문구 전환은 스크롤 방향이 정함 (아래로 → 바뀜, 위로 → 원래대로)
     if (MOBILE) {
@@ -299,7 +335,7 @@
       }, 'spread')
       .to(cards, { opacity: 0, duration: 0.9, ease: 'power1.in', stagger: { each: 0.025, from: 'end' } }, 'spread+=0.1')
       // 3) 슬로건은 퍼질 때 같이 사라지고, 위아래 글이 나타남
-      .to(slogan, { opacity: 0, scale: 1.12, filter: 'blur(8px)', duration: 0.7, ease: 'power2.in' }, 'spread')
+      .to(slogan, { opacity: 0, scale: 1.12, ...blur(8), duration: 0.7, ease: 'power2.in' }, 'spread')
       .fromTo(blocks, { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.8, ease: 'power3.out', stagger: 0.08 }, 'spread+=0.5');
     // 세로 화면: 사진이 쌓인 뒤엔 스크롤 방향이 정함 (아래로 → 퍼짐, 위로 → 다시 모임)
     if (MOBILE) {
@@ -332,8 +368,8 @@
     const loop = gsap.timeline({ repeat: -1, repeatDelay: 1.6, delay: 3.6 });
     loop.to(rel, { x: -70, y: 24, rotation: -5, scale: 0.92, opacity: 0, duration: 1.1, ease: 'power2.in', stagger: 0.18 }, 0)
       .to(rel, { x: 0, y: 0, rotation: 0, scale: 1, opacity: 1, duration: 1.1, ease: 'power2.out', stagger: 0.18 }, 2.6)
-      .to(sense, { opacity: 0, scale: 1.05, filter: 'blur(14px)', duration: 1.8, ease: 'sine.inOut', stagger: 0.3 }, 0.5)
-      .to(sense, { opacity: 1, scale: 1, filter: 'blur(0px)', duration: 1.8, ease: 'sine.inOut', stagger: 0.3 }, 3.2);
+      .to(sense, { opacity: 0, scale: 1.05, ...blur(14), duration: 1.8, ease: 'sine.inOut', stagger: 0.3 }, 0.5)
+      .to(sense, { opacity: 1, scale: 1, ...blur(0), duration: 1.8, ease: 'sine.inOut', stagger: 0.3 }, 3.2);
     return [tl, loop];
   };
 
@@ -384,14 +420,14 @@
       dust.className = 'calm-dust';
       dust.setAttribute('aria-hidden', 'true');
       const cols = ['#fff', '#fff', '#fff', '#f2f2f2', '#e4ffa1', '#c9c9c9'];
-      for (let n = 0; n < 380; n++) {
+      for (let n = 0; n < (LITE ? 60 : 380); n++) {
         const fx = Math.random(), fy = Math.random();
         // 둥근 모서리 밖 점은 버림
         const r = 40 / 738, ry = 40 / 229;
         const cx = Math.min(Math.max(fx, r), 1 - r), cy = Math.min(Math.max(fy, ry), 1 - ry);
         if (((fx - cx) / r) ** 2 + ((fy - cy) / ry) ** 2 > 1) { n--; continue; }
         const d = document.createElement('i');
-        const sz = 6 + Math.random() * 12;
+        const sz = (LITE ? 12 : 6) + Math.random() * 14;
         d.style.cssText = `width:${sz}px;height:${sz}px;background:${cols[n % cols.length]}`;
         d.dataset.fx = fx; d.dataset.fy = fy;
         dust.appendChild(d);
@@ -436,15 +472,23 @@
     // 자막은 가운데 카드 왼쪽 아래 모서리를 따라감 (카드 중심 1070,384 기준으로 같이 커짐)
     if (SC_MAIN !== 1) gsap.set(caps, { x: (789 - 1070) * (SC_MAIN - 1), y: (715 - 384) * (SC_MAIN - 1) });
 
-    cards.forEach((card) => {
-      const v = card.querySelector('video');
-      if (v && !v.dataset.tried) {
-        v.dataset.tried = '1';
-        v.addEventListener('loadeddata', () => card.classList.add('has-video'), { once: true });
-        v.src = v.dataset.src;
-        v.preload = 'auto';
+    // 영상은 가운데 카드 하나만 불러와 재생 (스탠바이미는 영상을 동시에 여러 개 못 띄움)
+    // 양옆 카드는 첫 장면 이미지(scenario-N.webp)를 카드 배경으로 보여 줌
+    cards.forEach((c) => {
+      const v = c.querySelector('video');
+      if (v && !c.querySelector('.sc-poster')) {
+        const im = document.createElement('img');
+        im.className = 'sc-poster'; im.alt = ''; im.src = v.dataset.src.replace('.mp4', '.webp');
+        c.appendChild(im);
       }
     });
+    const unload = (c) => {
+      const v = c.querySelector('video');
+      c.classList.remove('has-video');
+      if (!v) return;
+      v.pause(); v.onended = v.onerror = v.onplaying = v.ontimeupdate = null;
+      if (v.getAttribute('src')) { v.removeAttribute('src'); try { v.load(); } catch (e) { /* 무시 */ } }
+    };
 
     function showCap(i, delay = 0) {
       const ps = caps[i].children;
@@ -458,14 +502,21 @@
     function schedule() {
       if (timer) timer.kill();
       timer = null;
-      cards.forEach((c, i) => { const v = c.querySelector('video'); if (v && i !== cur) v.pause(); });
+      cards.forEach((c, i) => { if (i !== cur) unload(c); });
       const card = cards[cur], v = card.querySelector('video');
-      if (card.classList.contains('has-video') && v) {
-        v.currentTime = 0;
-        const p = v.play(); if (p && p.catch) p.catch(() => {});
+      const fallback = (sec) => { if (timer) timer.kill(); timer = gsap.delayedCall(sec, () => { if (alive) goTo(cur + 1); }); };
+      if (v && v.dataset.src && !v.dataset.failed) {
+        // 'playing' 직후엔 아직 검은 화면일 수 있어서, 실제로 재생 시간이 흐른 뒤에 영상을 보이게 함 (그 전엔 첫 장면 사진)
+        v.onplaying = () => { if (timer) { timer.kill(); timer = null; } };
+        v.ontimeupdate = () => { if (v.currentTime > 0.3) { card.classList.add('has-video'); v.ontimeupdate = null; } };
         v.onended = () => { if (alive) goTo(cur + 1); };
+        v.onerror = () => { v.dataset.failed = '1'; fallback(SC_HOLD); };
+        if (!v.getAttribute('src')) { v.preload = 'auto'; v.poster = v.dataset.src.replace('.mp4', '.webp'); v.src = v.dataset.src; }
+        try { v.currentTime = 0; } catch (e) { /* 무시 */ }
+        const p = v.play(); if (p && p.catch) p.catch(() => {});
+        fallback(SC_HOLD + 12); // 영상이 끝내 안 나오면 그래도 다음 카드로
       } else {
-        timer = gsap.delayedCall(SC_HOLD, () => { if (alive) goTo(cur + 1); });
+        fallback(SC_HOLD);
       }
     }
     function place(animate) {
@@ -522,7 +573,7 @@
         el.removeEventListener('click', onClick);
         el.removeEventListener('touchstart', onTS);
         el.removeEventListener('touchend', onTE);
-        cards.forEach((c) => { const v = c.querySelector('video'); if (v) { v.pause(); v.onended = null; } gsap.killTweensOf(c); gsap.set(c, { clearProps: 'all' }); delete c.dataset.off; });
+        cards.forEach((c) => { unload(c); gsap.killTweensOf(c); gsap.set(c, { clearProps: 'all' }); delete c.dataset.off; });
         caps.forEach((c) => { gsap.killTweensOf(c.children); gsap.set([c, ...c.children], { clearProps: 'all' }); });
       },
     };
@@ -533,7 +584,7 @@
     const tl = gsap.timeline();
     tl.fromTo(q(el, '.v-photo img'), { scale: 1.14 }, { scale: 1, duration: 3.2, ease: 'power2.out' }, 0)
       .from(q(el, '.v-shade'), { opacity: 0, duration: 1.4, ease: 'power1.out' }, 0.3)
-      .from(q(el, '.v-title'), { opacity: 0, y: 50, filter: 'blur(10px)', duration: 1.2, ease: 'power3.out' }, 0.8)
+      .from(q(el, '.v-title'), { opacity: 0, y: 50, ...blur(10), duration: 1.2, ease: 'power3.out' }, 0.8)
       .from(q(el, '.v-body'), { opacity: 0, y: 30, duration: 1.0, ease: 'power3.out' }, 1.5)
       .from(q(el, '.v-home'), { opacity: 0, y: -20, duration: 0.7, ease: 'power2.out' }, 2.0);
     const drift = gsap.to(q(el, '.v-photo img'), { scale: 1.04, xPercent: -1, duration: 9, ease: 'sine.inOut', repeat: -1, yoyo: true, delay: 3.2 });
@@ -545,6 +596,11 @@
     if (!name || !intros[name]) return;
     const anims = intros[name](el);
     running.set(el, anims);
+    // 가벼운 모드: 페이지가 다 넘어간 뒤에 등장 애니메이션 시작 (넘기는 동안 동시에 돌면 버벅임)
+    if (LITE && !reduceMotion) {
+      anims.forEach((a) => a && a.pause && a.pause());
+      gsap.delayedCall(0.75, () => { if (running.get(el) === anims) anims.forEach((a) => a && a.resume && a.resume()); });
+    }
   }
   function leave(el) {
     const anims = running.get(el);

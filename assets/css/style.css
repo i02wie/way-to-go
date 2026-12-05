@@ -21,7 +21,7 @@
 html, body { height: 100%; overflow: hidden; background: var(--grey-light2); color: var(--black); }
 body { font-family: var(--f-pre); -webkit-font-smoothing: antialiased; word-break: keep-all; }
 button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
-img { display: block; max-width: none; }
+img { display: block; max-width: none; -webkit-user-drag: none; }
 
 /* ---------- 화면 맞춤: 2560×1440 무대를 화면 크기에 맞게 축소/확대 ---------- */
 .viewport { position: fixed; inset: 0; overflow: hidden; touch-action: none; user-select: none; -webkit-user-select: none; }
@@ -179,11 +179,20 @@ img { display: block; max-width: none; }
 .sc-stage { position: relative; width: 2140px; height: 960px; }
 .sc-card {
   position: absolute; left: 558px; top: 0; width: 1024px; height: 768px; border-radius: 40px; overflow: hidden;
-  background: var(--grey-light2); box-shadow: 0 0 30px rgba(0,0,0,.08); cursor: pointer; will-change: transform;
+  background: var(--grey-light2) center / cover no-repeat; box-shadow: 0 0 30px rgba(0,0,0,.08); cursor: pointer; will-change: transform;
 }
 .sc-card.is-current { cursor: default; }
-.sc-video { display: block; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity .6s; }
-.sc-card.has-video .sc-video { opacity: 1; }
+.sc-video { display: block; width: 100%; height: 100%; object-fit: cover; }
+/* 영상 위에 첫 장면 사진을 덮어 두고, 실제로 재생이 시작된 뒤에만 사진을 걷음 (TV에서 검은 화면이 안 보이게) */
+.sc-poster { position: absolute; left: 0; top: 0; width: 100%; height: 100%; object-fit: cover; z-index: 1; opacity: 1; transition: opacity .35s; pointer-events: none; }
+.sc-card.has-video .sc-poster { opacity: 0; }
+
+.sc-card[data-i="0"] { background-image: url(../video/scenario-1.webp); }
+.sc-card[data-i="1"] { background-image: url(../video/scenario-2.webp); }
+.sc-card[data-i="2"] { background-image: url(../video/scenario-3.webp); }
+.sc-card[data-i="3"] { background-image: url(../video/scenario-4.webp); }
+.sc-card[data-i="4"] { background-image: url(../video/scenario-5.webp); }
+.sc-card[data-i="5"] { background-image: url(../video/scenario-6.webp); }
 .sc-cap { position: absolute; left: 789px; top: 715px; z-index: 2; pointer-events: none; }
 .sc-cap p {
   position: absolute; left: 0; top: 0; padding: 4px 12px; background: #fff; transform: rotate(-5deg); transform-origin: 0 0;
@@ -754,3 +763,13 @@ html.m[lang="en"] .v-title { font-size: 44px; line-height: 58px; letter-spacing:
 /* 가치-1 휴대폰 버튼: 피그마 Mobile 버튼(209×70, 안쪽 여백 28, 아이콘 28, 간격 14) */
 .m .v-home { min-width: 209px; justify-content: center; padding: 0 28px; gap: 14px; line-height: 40px; }
 .m .v-home svg { width: 28px; height: 25px; }
+
+/* 스탠바이미(webOS) 가벼운 모드: 그림자 필터 빼기 */
+.lite .pola, .lite .pill-shadow { filter: none; }
+/* 가벼운 모드: To be 카드가 부서지는 효과를 마스크 대신 잘라내기(clip-path)로 (훨씬 가벼움) */
+.lite .calm-card { -webkit-mask-image: none; mask-image: none; clip-path: inset(-2px calc(var(--cut) + 1.5%) -2px -2px round 40px); }
+.lite .calm-card { will-change: clip-path, opacity, transform; }
+.lite .calm-glow { will-change: opacity, transform; }
+/* 가벼운 모드: 배경-2의 빛·일러스트·점선 원을 한 장의 그림으로 (겹침 효과 color-dodge 계산을 없앰) */
+.lite:not(.m) .s-bg2 { background: #fff url(../img/bg2-lite.webp) 0 0 / 2140px 1440px no-repeat; }
+.lite:not(.m) .s-bg2 .glow, .lite:not(.m) .s-bg2 .calm-woman, .lite:not(.m) .s-bg2 .ring { display: none; }
