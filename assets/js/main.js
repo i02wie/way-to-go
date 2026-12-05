@@ -61,7 +61,7 @@
   });
 
   let pos = 0;
-  let busy = false;
+  let busy = false, queued = 0;
   let current = { sec: 0, sub: 0 };
 
   function setTabs(sec) {
@@ -83,14 +83,15 @@
 
   /* ---------- 이동 ---------- */
   function go(target) {
-    if (target < 0 || target >= order.length || target === pos || busy) return;
+    if (target < 0 || target >= order.length || target === pos) return;
+    if (busy) { queued = target - pos > 0 ? 1 : -1; return; } // 넘기는 중에 또 밀면 끝나자마자 이어서 넘김
     const from = order[pos];
     const to = order[target];
     busy = true;
     leave(slideEl(from.sec, from.sub));
 
-    const dur = reduceMotion ? 0 : 1.0;
-    const tl = gsap.timeline({ onComplete: () => { busy = false; } });
+    const dur = reduceMotion ? 0 : (LITE ? 0.75 : 1.0);
+    const tl = gsap.timeline({ onComplete: () => { busy = false; const qd = queued; queued = 0; if (qd) go(pos + qd); } });
 
     if (from.sec !== to.sec) {
       const track = panels[to.sec].querySelector('.track');
@@ -100,7 +101,7 @@
         .fromTo(panels[to.sec], { width: 0 }, { width: CONTENT_W, duration: dur, ease: 'power3.inOut' }, 0);
     } else {
       const track = panels[to.sec].querySelector('.track');
-      tl.to(track, { x: -to.sub * CONTENT_W, duration: reduceMotion ? 0 : 0.9, ease: 'power3.inOut' }, 0);
+      tl.to(track, { x: -to.sub * CONTENT_W, duration: reduceMotion ? 0 : (LITE ? 0.7 : 0.9), ease: 'power3.inOut' }, 0);
     }
     setDots(to.sec, to.sub);
     // 등장 애니메이션의 "처음 상태(숨김)"를 장면이 들어오기 전에 바로 적용해야, 넘길 때 완성된 모습이 잠깐 보였다 사라지지 않음
@@ -143,12 +144,12 @@
     if (end) tracking = false;
     if (swiped) return;
     const dx = x - sx, dy = y - sy;
-    const min = Math.max(30, Math.min(window.innerWidth, window.innerHeight) * (end ? 0.04 : 0.07));
+    const min = Math.max(24, Math.min(window.innerWidth, window.innerHeight) * (end ? 0.03 : 0.045));
     if (Math.max(Math.abs(dx), Math.abs(dy)) < min) return;
     const now = Date.now();
     if (now < swipeLock) return;
     swiped = true;
-    swipeLock = now + 450;
+    swipeLock = now + 250;
     const d = Math.abs(dx) > Math.abs(dy) ? dx : dy;
     d < 0 ? next() : prev();
   };
@@ -247,15 +248,18 @@
   intros.bg2 = (el) => {
     const tl = gsap.timeline();
     // 제목·설명, 원 그라데이션은 피그마 그대로 고정
-    if (!MOBILE) tl.from(q(el, '.ring'), { opacity: 0, scale: 0.6, duration: 1.4, ease: 'power3.out', stagger: 0.12 }, 0.1)
+    if (!MOBILE) tl.from(q(el, '.ring'), { opacity: 0, scale: LITE ? 1 : 0.6, duration: 1.4, ease: 'power3.out', stagger: 0.12 }, 0.1)
       .from(q(el, '.calm-woman'), { opacity: 0, duration: 1.6, ease: 'power1.out' }, 0.7)
       .from(q(el, '.ai-char'), { opacity: 0, y: 30, duration: 0.9, ease: 'power3.out' }, 0.6)
       .from(q(el, '.calm-col > *'), { opacity: 0, y: 24, duration: 0.6, ease: 'power3.out', stagger: 0.1 }, 1.0);
     // 계속 움직이는 효과: 점선 원이 천천히 돌고, 빛이 숨 쉬듯 커졌다 작아짐, AI 캐릭터는 살짝 떠 있음
+    // 스탠바이미(가벼운 모드)에선 큰 원 3개 회전은 빼고 (화면 전체를 매 프레임 다시 그려서 버벅임)
     const loops = [
-      gsap.to(q(el, '.ring-1'), { rotation: 360, duration: 240, ease: 'none', repeat: -1 }),
-      gsap.to(q(el, '.ring-2'), { rotation: -360, duration: 160, ease: 'none', repeat: -1 }),
-      gsap.to(q(el, '.ring-3'), { rotation: 360, duration: 120, ease: 'none', repeat: -1 }),
+      ...(LITE ? [] : [
+        gsap.to(q(el, '.ring-1'), { rotation: 360, duration: 240, ease: 'none', repeat: -1 }),
+        gsap.to(q(el, '.ring-2'), { rotation: -360, duration: 160, ease: 'none', repeat: -1 }),
+        gsap.to(q(el, '.ring-3'), { rotation: 360, duration: 120, ease: 'none', repeat: -1 }),
+      ]),
       gsap.to(q(el, '.ai-char'), { y: -12, duration: 2.4, ease: 'sine.inOut', repeat: -1, yoyo: true, delay: 1.5 }),
     ];
     return [tl, ...loops];
@@ -415,14 +419,14 @@
       dust.className = 'calm-dust';
       dust.setAttribute('aria-hidden', 'true');
       const cols = ['#fff', '#fff', '#fff', '#f2f2f2', '#e4ffa1', '#c9c9c9'];
-      for (let n = 0; n < 380; n++) {
+      for (let n = 0; n < (LITE ? 110 : 380); n++) {
         const fx = Math.random(), fy = Math.random();
         // 둥근 모서리 밖 점은 버림
         const r = 40 / 738, ry = 40 / 229;
         const cx = Math.min(Math.max(fx, r), 1 - r), cy = Math.min(Math.max(fy, ry), 1 - ry);
         if (((fx - cx) / r) ** 2 + ((fy - cy) / ry) ** 2 > 1) { n--; continue; }
         const d = document.createElement('i');
-        const sz = 6 + Math.random() * 12;
+        const sz = (LITE ? 10 : 6) + Math.random() * 12;
         d.style.cssText = `width:${sz}px;height:${sz}px;background:${cols[n % cols.length]}`;
         d.dataset.fx = fx; d.dataset.fy = fy;
         dust.appendChild(d);
@@ -473,7 +477,7 @@
       const v = c.querySelector('video');
       c.classList.remove('has-video');
       if (!v) return;
-      v.pause(); v.onended = v.onerror = v.onplaying = null;
+      v.pause(); v.onended = v.onerror = v.onplaying = v.ontimeupdate = null;
       if (v.getAttribute('src')) { v.removeAttribute('src'); try { v.load(); } catch (e) { /* 무시 */ } }
     };
 
@@ -493,10 +497,12 @@
       const card = cards[cur], v = card.querySelector('video');
       const fallback = (sec) => { if (timer) timer.kill(); timer = gsap.delayedCall(sec, () => { if (alive) goTo(cur + 1); }); };
       if (v && v.dataset.src && !v.dataset.failed) {
-        v.onplaying = () => { card.classList.add('has-video'); if (timer) { timer.kill(); timer = null; } };
+        // 'playing' 직후엔 아직 검은 화면일 수 있어서, 실제로 재생 시간이 흐른 뒤에 영상을 보이게 함 (그 전엔 첫 장면 사진)
+        v.onplaying = () => { if (timer) { timer.kill(); timer = null; } };
+        v.ontimeupdate = () => { if (v.currentTime > 0.12) { card.classList.add('has-video'); v.ontimeupdate = null; } };
         v.onended = () => { if (alive) goTo(cur + 1); };
         v.onerror = () => { v.dataset.failed = '1'; fallback(SC_HOLD); };
-        if (!v.getAttribute('src')) { v.preload = 'auto'; v.src = v.dataset.src; }
+        if (!v.getAttribute('src')) { v.preload = 'auto'; v.poster = v.dataset.src.replace('.mp4', '.webp'); v.src = v.dataset.src; }
         try { v.currentTime = 0; } catch (e) { /* 무시 */ }
         const p = v.play(); if (p && p.catch) p.catch(() => {});
         fallback(SC_HOLD + 12); // 영상이 끝내 안 나오면 그래도 다음 카드로
