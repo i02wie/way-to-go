@@ -6,6 +6,10 @@
   const viewport = document.getElementById('viewport');
   const panels = [...document.querySelectorAll('.panel')];
   const tabs = [...document.querySelectorAll('.tab')];
+  // 스탠바이미(webOS) 등 느린 TV 기기: 무거운 흐림 효과·그림자를 빼서 가볍게
+  const LITE = /Web0S|webOS|SmartTV|NetCast/i.test(navigator.userAgent) || /[?&]lite\b/.test(location.search);
+  document.documentElement.classList.toggle('lite', LITE);
+  const blur = (px) => (LITE ? {} : { filter: `blur(${px}px)` });
 
   /* ---------- 화면 모드: 가로 = 2560×1440 무대, 세로 = 위아래 스크롤 ---------- */
   const MOBILE_W = 780; // 세로 화면은 폭 780px 기준으로 만들고 화면 폭에 맞게 확대/축소
@@ -326,7 +330,7 @@
       }, 'spread')
       .to(cards, { opacity: 0, duration: 0.9, ease: 'power1.in', stagger: { each: 0.025, from: 'end' } }, 'spread+=0.1')
       // 3) 슬로건은 퍼질 때 같이 사라지고, 위아래 글이 나타남
-      .to(slogan, { opacity: 0, scale: 1.12, filter: 'blur(8px)', duration: 0.7, ease: 'power2.in' }, 'spread')
+      .to(slogan, { opacity: 0, scale: 1.12, ...blur(8), duration: 0.7, ease: 'power2.in' }, 'spread')
       .fromTo(blocks, { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.8, ease: 'power3.out', stagger: 0.08 }, 'spread+=0.5');
     // 세로 화면: 사진이 쌓인 뒤엔 스크롤 방향이 정함 (아래로 → 퍼짐, 위로 → 다시 모임)
     if (MOBILE) {
@@ -359,8 +363,8 @@
     const loop = gsap.timeline({ repeat: -1, repeatDelay: 1.6, delay: 3.6 });
     loop.to(rel, { x: -70, y: 24, rotation: -5, scale: 0.92, opacity: 0, duration: 1.1, ease: 'power2.in', stagger: 0.18 }, 0)
       .to(rel, { x: 0, y: 0, rotation: 0, scale: 1, opacity: 1, duration: 1.1, ease: 'power2.out', stagger: 0.18 }, 2.6)
-      .to(sense, { opacity: 0, scale: 1.05, filter: 'blur(14px)', duration: 1.8, ease: 'sine.inOut', stagger: 0.3 }, 0.5)
-      .to(sense, { opacity: 1, scale: 1, filter: 'blur(0px)', duration: 1.8, ease: 'sine.inOut', stagger: 0.3 }, 3.2);
+      .to(sense, { opacity: 0, scale: 1.05, ...blur(14), duration: 1.8, ease: 'sine.inOut', stagger: 0.3 }, 0.5)
+      .to(sense, { opacity: 1, scale: 1, ...blur(0), duration: 1.8, ease: 'sine.inOut', stagger: 0.3 }, 3.2);
     return [tl, loop];
   };
 
@@ -463,15 +467,15 @@
     // 자막은 가운데 카드 왼쪽 아래 모서리를 따라감 (카드 중심 1070,384 기준으로 같이 커짐)
     if (SC_MAIN !== 1) gsap.set(caps, { x: (789 - 1070) * (SC_MAIN - 1), y: (715 - 384) * (SC_MAIN - 1) });
 
-    cards.forEach((card) => {
-      const v = card.querySelector('video');
-      if (v && !v.dataset.tried) {
-        v.dataset.tried = '1';
-        v.addEventListener('loadeddata', () => card.classList.add('has-video'), { once: true });
-        v.src = v.dataset.src;
-        v.preload = 'auto';
-      }
-    });
+    // 영상은 가운데 카드 하나만 불러와 재생 (스탠바이미는 영상을 동시에 여러 개 못 띄움)
+    // 양옆 카드는 첫 장면 이미지(scenario-N.webp)를 카드 배경으로 보여 줌
+    const unload = (c) => {
+      const v = c.querySelector('video');
+      c.classList.remove('has-video');
+      if (!v) return;
+      v.pause(); v.onended = v.onerror = v.onplaying = null;
+      if (v.getAttribute('src')) { v.removeAttribute('src'); try { v.load(); } catch (e) { /* 무시 */ } }
+    };
 
     function showCap(i, delay = 0) {
       const ps = caps[i].children;
@@ -485,14 +489,19 @@
     function schedule() {
       if (timer) timer.kill();
       timer = null;
-      cards.forEach((c, i) => { const v = c.querySelector('video'); if (v && i !== cur) v.pause(); });
+      cards.forEach((c, i) => { if (i !== cur) unload(c); });
       const card = cards[cur], v = card.querySelector('video');
-      if (card.classList.contains('has-video') && v) {
-        v.currentTime = 0;
-        const p = v.play(); if (p && p.catch) p.catch(() => {});
+      const fallback = (sec) => { if (timer) timer.kill(); timer = gsap.delayedCall(sec, () => { if (alive) goTo(cur + 1); }); };
+      if (v && v.dataset.src && !v.dataset.failed) {
+        v.onplaying = () => { card.classList.add('has-video'); if (timer) { timer.kill(); timer = null; } };
         v.onended = () => { if (alive) goTo(cur + 1); };
+        v.onerror = () => { v.dataset.failed = '1'; fallback(SC_HOLD); };
+        if (!v.getAttribute('src')) { v.preload = 'auto'; v.src = v.dataset.src; }
+        try { v.currentTime = 0; } catch (e) { /* 무시 */ }
+        const p = v.play(); if (p && p.catch) p.catch(() => {});
+        fallback(SC_HOLD + 12); // 영상이 끝내 안 나오면 그래도 다음 카드로
       } else {
-        timer = gsap.delayedCall(SC_HOLD, () => { if (alive) goTo(cur + 1); });
+        fallback(SC_HOLD);
       }
     }
     function place(animate) {
@@ -549,7 +558,7 @@
         el.removeEventListener('click', onClick);
         el.removeEventListener('touchstart', onTS);
         el.removeEventListener('touchend', onTE);
-        cards.forEach((c) => { const v = c.querySelector('video'); if (v) { v.pause(); v.onended = null; } gsap.killTweensOf(c); gsap.set(c, { clearProps: 'all' }); delete c.dataset.off; });
+        cards.forEach((c) => { unload(c); gsap.killTweensOf(c); gsap.set(c, { clearProps: 'all' }); delete c.dataset.off; });
         caps.forEach((c) => { gsap.killTweensOf(c.children); gsap.set([c, ...c.children], { clearProps: 'all' }); });
       },
     };
@@ -560,7 +569,7 @@
     const tl = gsap.timeline();
     tl.fromTo(q(el, '.v-photo img'), { scale: 1.14 }, { scale: 1, duration: 3.2, ease: 'power2.out' }, 0)
       .from(q(el, '.v-shade'), { opacity: 0, duration: 1.4, ease: 'power1.out' }, 0.3)
-      .from(q(el, '.v-title'), { opacity: 0, y: 50, filter: 'blur(10px)', duration: 1.2, ease: 'power3.out' }, 0.8)
+      .from(q(el, '.v-title'), { opacity: 0, y: 50, ...blur(10), duration: 1.2, ease: 'power3.out' }, 0.8)
       .from(q(el, '.v-body'), { opacity: 0, y: 30, duration: 1.0, ease: 'power3.out' }, 1.5)
       .from(q(el, '.v-home'), { opacity: 0, y: -20, duration: 0.7, ease: 'power2.out' }, 2.0);
     const drift = gsap.to(q(el, '.v-photo img'), { scale: 1.04, xPercent: -1, duration: 9, ease: 'sine.inOut', repeat: -1, yoyo: true, delay: 3.2 });
