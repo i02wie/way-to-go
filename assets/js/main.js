@@ -485,7 +485,7 @@
   }
   // (스탠바이미는 첫 화면이 먼저 뜨도록 3초 뒤에 불러옴)
   // 스탠바이미(가벼운 모드)는 <video> 대신 움직이는 그림(anim-N.webp)을 써서 미리 불러올 필요 없음
-  if (!MOBILE && !LITE) { const sc = document.querySelector('.s-scen'); if (sc) makeOne(sc); }
+
   intros.scen = (el) => {
     const cards = [...q(el, '.sc-card')];
     const caps = [...q(el, '.sc-cap')];
@@ -529,7 +529,7 @@
     // 스탠바이미(webOS)는 <video>를 화면 맨 위 별도 층에 그려서, 숨기거나 다시 켤 때 검게 깜빡이고 움직이면 늦게 따라옴
     // → 가벼운 모드에선 영상 대신 움직이는 그림(assets/video/anim-N.webp, 15fps)을 카드 안에 넣어 카드와 똑같이 움직이게 함
     const ANIM = LITE && !MOBILE;
-    const ONE = !MOBILE && !ANIM;
+    const ONE = false; // (이어 붙인 영상 방식은 안 씀: 웹은 카드마다 영상, 스탠바이미는 움직이는 그림)
     let animKey = 0;
     let one = null, oneSeg = 5, oneTick = null, oneFailed = false, seekTo = -1, resumer = null;
     if (ONE) {
@@ -588,7 +588,7 @@
         // 카드가 움직이는 동안 영상을 켜면 TV(webOS)에서 영상 화면이 다시 잡히며 검게 깜빡임
         // → 이전 영상을 먼저 내리고, 카드 이동이 끝난 뒤에 재생 시작 (그동안은 첫 장면 사진)
         if (starter) starter.kill();
-        starter = gsap.delayedCall(1.0, () => {
+        starter = gsap.delayedCall(0, () => { // 웹·세로 화면은 바로 재생
           if (!alive) return;
           if (!v.getAttribute('src')) { v.preload = 'auto'; v.poster = v.dataset.src.replace('.mp4', '.webp'); v.src = v.dataset.src; }
           else { try { v.currentTime = 0; } catch (e) { /* 무시 */ } }
