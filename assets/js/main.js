@@ -516,7 +516,7 @@
     // 가로 화면: 영상 6개를 이어 붙인 한 개의 영상(scenario-all.mp4)을 가운데 카드 자리에 띄워 끊김 없이 재생
     // (TV에서 영상을 바꿔 끼울 때마다 생기던 검은 화면을 없앰). 지금 몇 번째 영상인지에 따라 카드가 따라 움직임.
     const ONE = !MOBILE;
-    let one = null, oneSeg = 5, oneTick = null, oneFailed = false;
+    let one = null, oneSeg = 5, oneTick = null, oneFailed = false, seekTo = -1;
     if (ONE) {
       one = makeOne(el);
       gsap.set(one, { scale: SC_MAIN });
@@ -534,7 +534,8 @@
         if (one.duration) oneSeg = one.duration / N;
         if (!one.paused && one.currentTime > 0.15) one.classList.add('is-on');
         const sg = segOf();
-        if (one.classList.contains('is-on') && sg !== cur) moveTo(sg);
+        if (seekTo >= 0) { if (!one.seeking && sg === seekTo) seekTo = -1; } // 넘기는 중(탐색 중)엔 카드를 되돌리지 않음
+        else if (one.classList.contains('is-on') && sg !== cur) moveTo(sg);
         oneTick = gsap.delayedCall(0.08, tick);
       };
       tick();
@@ -588,7 +589,7 @@
       const nn = ((n % N) + N) % N;
       if (nn === cur) return;
       moveTo(nn);
-      if (ONE && !oneFailed) { try { one.currentTime = cur * oneSeg + 0.02; } catch (e) { /* 무시 */ } return; }
+      if (ONE && !oneFailed) { seekTo = cur; const mine = cur; gsap.delayedCall(2, () => { if (seekTo === mine) seekTo = -1; }); try { one.currentTime = cur * oneSeg + 0.02; } catch (e) { seekTo = -1; } return; }
       schedule();
     }
     const onClick = (e) => {
