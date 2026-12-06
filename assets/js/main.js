@@ -429,14 +429,14 @@
       dust.className = 'calm-dust';
       dust.setAttribute('aria-hidden', 'true');
       const cols = ['#fff', '#fff', '#fff', '#f2f2f2', '#e4ffa1', '#c9c9c9'];
-      for (let n = 0; n < (LITE ? 60 : 380); n++) {
+      for (let n = 0; n < (LITE ? 60 : 140); n++) {
         const fx = Math.random(), fy = Math.random();
         // 둥근 모서리 밖 점은 버림
         const r = 40 / 738, ry = 40 / 229;
         const cx = Math.min(Math.max(fx, r), 1 - r), cy = Math.min(Math.max(fy, ry), 1 - ry);
         if (((fx - cx) / r) ** 2 + ((fy - cy) / ry) ** 2 > 1) { n--; continue; }
         const d = document.createElement('i');
-        const sz = (LITE ? 12 : 6) + Math.random() * 14;
+        const sz = (LITE ? 12 : 9) + Math.random() * 14;
         d.style.cssText = `width:${sz}px;height:${sz}px;background:${cols[n % cols.length]}`;
         d.dataset.fx = fx; d.dataset.fy = fy;
         dust.appendChild(d);
@@ -497,6 +497,12 @@
     gsap.set(caps, { autoAlpha: 0 });
     // 자막은 가운데 카드 왼쪽 아래 모서리를 따라감 (카드 중심 1070,384 기준으로 같이 커짐)
     if (SC_MAIN !== 1) gsap.set(caps, { x: (789 - 1070) * (SC_MAIN - 1), y: (715 - 384) * (SC_MAIN - 1) });
+    // 가로 화면: 두 줄 자막 덩어리의 가운데를 카드 가운데(1070)에 맞춤
+    if (!MOBILE) caps.forEach((c) => {
+      const ps = [...c.children];
+      const l = Math.min(...ps.map((p) => p.offsetLeft)), r = Math.max(...ps.map((p) => p.offsetLeft + p.offsetWidth));
+      gsap.set(c, { x: 1070 - (c.offsetLeft + (l + r) / 2) });
+    });
 
     // 영상은 가운데 카드 하나만 불러와 재생 (스탠바이미는 영상을 동시에 여러 개 못 띄움)
     // 양옆 카드는 첫 장면 이미지(scenario-N.webp)를 카드 배경으로 보여 줌
