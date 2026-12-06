@@ -358,7 +358,7 @@ img { display: block; max-width: none; -webkit-user-drag: none; }
 }
 .calm-glow { position: absolute; left: 166px; top: 703px; width: 738px; height: 229px; border-radius: 40px; box-shadow: 0 0 73px #e4ffa1; }
 .calm-dust { position: absolute; left: 0; top: 0; width: 100%; height: 100%; pointer-events: none; }
-.calm-dust i { position: absolute; border-radius: 50%; opacity: 0; }
+.calm-dust i { position: absolute; border-radius: 50%; opacity: 0; will-change: transform, opacity; }
 html[lang="en"] .calm-card { font-size: 40px; }
 
 /* =================================================================
@@ -768,7 +768,7 @@ html.m[lang="en"] .v-title { font-size: 44px; line-height: 58px; letter-spacing:
 /* 스탠바이미(webOS) 가벼운 모드: 그림자 필터 빼기 */
 .lite .pola, .lite .pill-shadow { filter: none; }
 /* 가벼운 모드: To be 카드가 부서지는 효과를 마스크 대신 잘라내기(clip-path)로 (훨씬 가벼움) */
-.calm-card { -webkit-mask-image: none; mask-image: none; clip-path: inset(-2px calc(var(--cut) + 1.5%) -2px -2px round 40px); }
+.lite .calm-card { -webkit-mask-image: none; mask-image: none; clip-path: inset(-2px calc(var(--cut) + 1.5%) -2px -2px round 40px); }
 .lite .calm-card { will-change: clip-path, opacity, transform; }
 .lite .calm-glow { will-change: opacity, transform; }
 /* 가벼운 모드: 배경-2의 빛·일러스트·점선 원을 한 장의 그림으로 (겹침 효과 color-dodge 계산을 없앰) */

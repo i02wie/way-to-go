@@ -429,14 +429,14 @@
       dust.className = 'calm-dust';
       dust.setAttribute('aria-hidden', 'true');
       const cols = ['#fff', '#fff', '#fff', '#f2f2f2', '#e4ffa1', '#c9c9c9'];
-      for (let n = 0; n < (LITE ? 60 : 140); n++) {
+      for (let n = 0; n < (LITE ? 60 : 380); n++) {
         const fx = Math.random(), fy = Math.random();
         // 둥근 모서리 밖 점은 버림
         const r = 40 / 738, ry = 40 / 229;
         const cx = Math.min(Math.max(fx, r), 1 - r), cy = Math.min(Math.max(fy, ry), 1 - ry);
         if (((fx - cx) / r) ** 2 + ((fy - cy) / ry) ** 2 > 1) { n--; continue; }
         const d = document.createElement('i');
-        const sz = (LITE ? 12 : 9) + Math.random() * 14;
+        const sz = (LITE ? 12 : 6) + Math.random() * 12;
         d.style.cssText = `width:${sz}px;height:${sz}px;background:${cols[n % cols.length]}`;
         d.dataset.fx = fx; d.dataset.fy = fy;
         dust.appendChild(d);
