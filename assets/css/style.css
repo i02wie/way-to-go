@@ -781,7 +781,8 @@ html.m[lang="en"] .v-title { font-size: 44px; line-height: 58px; letter-spacing:
 .m .sc-one { display: none; }
 .sc-anim { position: absolute; left: 0; top: 0; width: 100%; height: 100%; object-fit: cover; z-index: 2; pointer-events: none; }
 /* 가벼운 모드: 레이어(will-change)를 너무 많이 만들면 TV 그래픽 메모리가 모자라 일부가 안 그려짐 → 필요한 것만 남김 */
-.lite .ui, .lite .calm-dust i, .lite .pola, .lite .sk { will-change: auto; }
+.lite .ui, .lite .pola, .lite .sk { will-change: auto; }
 .lite .ui { box-shadow: 0 0 0 1px rgba(0,0,0,.04); }
 .lite .calm-card { will-change: auto; }
-.lite .calm-glow { will-change: auto; }
+/* 큰 빛 그림자는 자기 층에서 투명도만 바뀌게 (매 프레임 다시 그리지 않도록) */
+.lite .calm-glow { will-change: opacity; }
