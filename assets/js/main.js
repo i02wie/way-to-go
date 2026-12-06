@@ -584,7 +584,7 @@
       timer = null;
       if (ONE && !oneFailed) return;
       if (ANIM) { // 스탠바이미 가로: 영상 대신 장면 사진(still-N.webp)만, 5초마다 다음 카드로
-        timer = gsap.delayedCall(3.3, () => { if (alive) goTo(cur + 1); }); // 사진이라 1.5배 빠르게
+        timer = gsap.delayedCall(2.5, () => { if (alive) goTo(cur + 1); }); // 사진이라 빠르게 (2.5초 간격)
         return;
       }
       cards.forEach((c, i) => { if (i !== cur) unload(c); });
