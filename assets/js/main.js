@@ -274,7 +274,14 @@
     const pad = morph.offsetWidth - from.offsetWidth;
     const fromW = morph.offsetWidth, toW = to.offsetWidth + pad;
     el.classList.remove('is-morphed');
-    const shift = MOBILE || !after.length ? 0 : morph.offsetLeft + toW + 24 - after[0].offsetLeft;
+    // 할까? 블럭이 옮겨 갈 자리 = 애니메이션이 끝난 뒤 CSS(is-morphed)가 정하는 자리와 정확히 같게 (끝날 때 1px 튀는 현상 방지)
+    let shift = 0;
+    if (!MOBILE && after.length) {
+      const leftOf = () => parseFloat(getComputedStyle(after[0]).left) || 0;
+      const before = leftOf();
+      el.classList.add('is-morphed'); const target = leftOf(); el.classList.remove('is-morphed');
+      shift = target - before;
+    }
     // 1) 아래 검정 글씨 먼저  2) 위 하얀 블럭들  3) 가운데 블럭이 기울어지며 문구가 바뀜
     // 가벼운 모드: 화면 가득한 사진을 확대/이동하지 않음 (넘길 때 버벅임의 주원인)
     if (!LITE) tl.fromTo(q(el, '.bg-photo'), { scale: 1.1, xPercent: -1.5 }, { scale: 1, xPercent: 0, duration: 3.2, ease: 'power2.out' }, 0);
@@ -399,6 +406,8 @@
 
   intros.prop4 = (el) => {
     const tl = gsap.timeline();
+    // To be 카드는 As is 알림 다섯 개가 다 나온 뒤에 등장 (마지막 알림 3.2초 + 0.6초)
+    const TOBE_AT = MOBILE ? 0.6 : 4.0;
     // As is / To be 글은 처음부터 고정
     // As is: 알림이 하나씩, 저마다 다른 방향에서 나타나 쌓임
     if (!MOBILE) UI_ORDER.forEach(([c, t]) => {
@@ -408,7 +417,7 @@
     });
     tl
       // To be: 카드가 부드럽게 나타남
-      .from(q(el, '.calm-card, .calm-glow'), { opacity: 0, scale: 0.94, duration: 0.8, ease: 'power2.out' }, 0.6);
+      .from(q(el, '.calm-card, .calm-glow'), { opacity: 0, scale: 0.94, duration: 0.8, ease: 'power2.out' }, TOBE_AT);
 
     // 반복: 오른쪽부터 가루처럼 파사삭 부서져 사라졌다가 다시 나타남
     const card = el.querySelector('.calm-card');
@@ -440,7 +449,7 @@
       d.style.top = (card.offsetTop + d.dataset.fy * card.offsetHeight) + 'px';
     });
     const SWEEP = 1.5;
-    const loop = gsap.timeline({ repeat: -1, repeatDelay: 0, delay: 4.4 });
+    const loop = gsap.timeline({ repeat: -1, repeatDelay: 0, delay: TOBE_AT + 3.8 });
     loop.fromTo(card, { '--cut': '-8%' }, { '--cut': '100%', duration: SWEEP, ease: 'none' }, 0)
       .to(glow, { opacity: 0, duration: SWEEP, ease: 'power1.in' }, 0);
     bits.forEach((d) => {
