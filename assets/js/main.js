@@ -451,7 +451,13 @@
     const SWEEP = 1.5;
     // 카드가 다 나타나고 약 1.2초 뒤에 부서지기 시작 (가벼운 모드는 등장이 1.6배 빠름)
     const loop = gsap.timeline({ repeat: -1, repeatDelay: 0, delay: LITE && !MOBILE ? (TOBE_AT + 0.8) / 1.6 + 1.2 : TOBE_AT + 2.0 });
-    loop.fromTo(card, { '--cut': '-8%' }, { '--cut': '100%', duration: SWEEP, ease: 'none' }, 0)
+    // 가벼운 모드(스탠바이미): CSS 변수 대신 clip-path 값을 직접 넣음 (TV 브라우저에서 카드가 통째로 사라지던 문제)
+    const cutP = { c: -8 };
+    const setCut = () => { card.style.clipPath = card.style.webkitClipPath = cutP.c <= 0 ? 'none' : `inset(0px ${cutP.c.toFixed(2)}% 0px 0px round 40px)`; };
+    if (LITE) setCut();
+    if (LITE) loop.fromTo(cutP, { c: -8 }, { c: 100, duration: SWEEP, ease: 'none', onUpdate: setCut, onStart: setCut }, 0);
+    else loop.fromTo(card, { '--cut': '-8%' }, { '--cut': '100%', duration: SWEEP, ease: 'none' }, 0);
+    loop
       .to(glow, { opacity: 0, duration: SWEEP, ease: 'power1.in' }, 0);
     bits.forEach((d) => {
       const at = (1 - d.dataset.fx) * SWEEP * 0.94;
@@ -460,6 +466,7 @@
         duration: 0.9 + Math.random() * 0.9, ease: 'power2.out', immediateRender: false,
       }, at);
     });
+    if (LITE) loop.add(() => { cutP.c = -8; setCut(); }, 3.4);
     loop.set(card, { '--cut': '-8%', opacity: 0, scale: 0.94 }, 3.4)
       .to([card, glow], { opacity: 1, scale: 1, duration: 1.0, ease: 'power2.out' }, 3.4)
       .to({}, { duration: 1.2 }, 4.4); // 다시 나타난 뒤 1.2초 머물고 또 부서짐
