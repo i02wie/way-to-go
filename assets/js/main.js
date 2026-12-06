@@ -530,8 +530,8 @@
     // 스탠바이미(webOS)는 <video>를 화면 맨 위 별도 층에 그려서, 숨기거나 다시 켤 때 검게 깜빡이고 움직이면 늦게 따라옴
     // → 가벼운 모드에선 영상 대신 움직이는 그림(assets/video/anim-N.webp, 15fps)을 카드 안에 넣어 카드와 똑같이 움직이게 함
     const ANIM = LITE && !MOBILE;
+    if (ANIM) cards.forEach((c, i) => { const im = c.querySelector('.sc-poster'); if (im) im.src = `assets/img/still-${i + 1}.webp`; });
     const ONE = false; // (이어 붙인 영상 방식은 안 씀: 웹은 카드마다 영상, 스탠바이미는 움직이는 그림)
-    let animKey = 0;
     let one = null, oneSeg = 5, oneTick = null, oneFailed = false, seekTo = -1, resumer = null;
     if (ONE) {
       one = makeOne(el);
@@ -564,17 +564,8 @@
       if (timer) timer.kill();
       timer = null;
       if (ONE && !oneFailed) return;
-      if (ANIM) {
-        const fb = (sec) => { if (timer) timer.kill(); timer = gsap.delayedCall(sec, () => { if (alive) goTo(cur + 1); }); };
-        cards.forEach((c) => { const a = c.querySelector('.sc-anim'); if (a) a.remove(); });
-        const card = cards[cur], me = cur;
-        const a = document.createElement('img');
-        a.className = 'sc-anim'; a.alt = ''; a.decoding = 'async';
-        a.onload = () => { if (alive && cur === me) fb(5.0); }; // 영상 길이 5초
-        a.onerror = () => { a.remove(); if (alive && cur === me) fb(SC_HOLD); };
-        a.src = `assets/video/anim-${cur + 1}.webp?k=${++animKey}`; // 매번 처음부터 재생되도록 주소를 새로
-        card.appendChild(a);
-        fb(SC_HOLD + 6);
+      if (ANIM) { // 스탠바이미 가로: 영상 대신 장면 사진(still-N.webp)만, 5초마다 다음 카드로
+        timer = gsap.delayedCall(5.0, () => { if (alive) goTo(cur + 1); });
         return;
       }
       cards.forEach((c, i) => { if (i !== cur) unload(c); });
