@@ -61,7 +61,7 @@
   });
 
   let pos = 0;
-  let busy = false, queued = 0;
+  let busy = false, queued = -1;
   let current = { sec: 0, sub: 0 };
 
   function setTabs(sec) {
@@ -84,7 +84,7 @@
   /* ---------- 이동 ---------- */
   function go(target) {
     if (target < 0 || target >= order.length || target === pos) return;
-    if (busy) { queued = target - pos > 0 ? 1 : -1; return; } // 넘기는 중에 또 밀면 끝나자마자 이어서 넘김
+    if (busy) { queued = target; return; } // 넘기는 중에 또 밀거나 탭을 누르면 끝나자마자 그곳으로 이어서 이동
     const from = order[pos];
     const to = order[target];
     busy = true;
@@ -92,7 +92,7 @@
 
     const dur = reduceMotion ? 0 : (LITE ? 0.25 : 1.0);
     const EASE = LITE ? 'power3.out' : 'power3.inOut'; // 스탠바이미: 손 떼자마자 바로 움직이기 시작하게
-    const tl = gsap.timeline({ onComplete: () => { busy = false; const qd = queued; queued = 0; if (qd) go(pos + qd); } });
+    const tl = gsap.timeline({ onComplete: () => { busy = false; const qt = queued; queued = -1; if (qt >= 0) go(qt); } });
 
     if (from.sec !== to.sec) {
       const track = panels[to.sec].querySelector('.track');
@@ -139,13 +139,17 @@
   // 스와이프: 스탠바이미(webOS) 웹뷰는 터치가 touch / pointer / mouse 중 어느 것으로 올지 기기마다 달라서
   // 셋 다 듣고, 손을 떼기 전에 일정 거리 이상 밀리면 바로 넘김 (중간에 pointercancel 이 와도 넘어가도록)
   let sx = 0, sy = 0, tracking = false, swiped = false, swipeLock = 0;
-  const swipeStart = (x, y) => { if (MOBILE) return; sx = x; sy = y; tracking = true; swiped = false; };
+  // 탭·버튼·카드 위에서 시작한 터치는 손이 조금 흔들려도 누르기로 보도록 더 길게 밀어야 넘어감
+  let onCtl = false;
+  const swipeStart = (x, y, t) => { if (MOBILE) return; sx = x; sy = y; lx = x; ly = y; tracking = true; swiped = false; onCtl = !!(t && t.closest && t.closest('.tab, button, a, [data-action], .lang')); };
+  let lx = 0, ly = 0; // 마지막으로 본 손가락 위치 (터치가 중간에 취소돼도 그만큼 민 걸로 판단)
   const swipeCheck = (x, y, end) => {
+    if (!end) { lx = x; ly = y; }
     if (!tracking || MOBILE) return;
     if (end) tracking = false;
     if (swiped) return;
     const dx = x - sx, dy = y - sy;
-    const min = Math.max(20, Math.min(window.innerWidth, window.innerHeight) * (end ? 0.02 : 0.03));
+    const min = Math.max(onCtl ? 70 : 20, Math.min(window.innerWidth, window.innerHeight) * (onCtl ? 0.08 : (end ? 0.02 : 0.03)));
     if (Math.max(Math.abs(dx), Math.abs(dy)) < min) return;
     const now = Date.now();
     if (now < swipeLock) return;
@@ -156,18 +160,19 @@
   };
   const pt = (e) => (e.changedTouches && e.changedTouches[0]) || (e.touches && e.touches[0]) || e;
   const opts = { passive: true, capture: true };
-  window.addEventListener('touchstart', (e) => { const t = pt(e); swipeStart(t.clientX, t.clientY); }, opts);
+  window.addEventListener('touchstart', (e) => { const t = pt(e); swipeStart(t.clientX, t.clientY, e.target); }, opts);
   window.addEventListener('touchmove', (e) => {
     if (!MOBILE && e.cancelable) e.preventDefault();
     const t = pt(e); swipeCheck(t.clientX, t.clientY, false);
   }, { passive: false, capture: true });
   window.addEventListener('touchend', (e) => { const t = pt(e); swipeCheck(t.clientX, t.clientY, true); }, opts);
-  window.addEventListener('touchcancel', () => { tracking = false; }, opts);
-  window.addEventListener('pointerdown', (e) => { if (e.pointerType !== 'touch' || !tracking) swipeStart(e.clientX, e.clientY); }, opts);
+  window.addEventListener('touchcancel', () => swipeCheck(lx, ly, true), opts);
+  window.addEventListener('pointercancel', () => swipeCheck(lx, ly, true), opts);
+  window.addEventListener('pointerdown', (e) => { if (e.pointerType !== 'touch' || !tracking) swipeStart(e.clientX, e.clientY, e.target); }, opts);
   window.addEventListener('pointermove', (e) => { if (e.buttons || e.pointerType === 'touch') swipeCheck(e.clientX, e.clientY, false); }, opts);
   window.addEventListener('pointerup', (e) => swipeCheck(e.clientX, e.clientY, true), opts);
   if (!window.PointerEvent) {
-    window.addEventListener('mousedown', (e) => swipeStart(e.clientX, e.clientY), opts);
+    window.addEventListener('mousedown', (e) => swipeStart(e.clientX, e.clientY, e.target), opts);
     window.addEventListener('mousemove', (e) => { if (e.buttons) swipeCheck(e.clientX, e.clientY, false); }, opts);
     window.addEventListener('mouseup', (e) => swipeCheck(e.clientX, e.clientY, true), opts);
   }
