@@ -90,18 +90,19 @@
     busy = true;
     leave(slideEl(from.sec, from.sub));
 
-    const dur = reduceMotion ? 0 : (LITE ? 0.75 : 1.0);
+    const dur = reduceMotion ? 0 : (LITE ? 0.55 : 1.0);
+    const EASE = LITE ? 'power3.out' : 'power3.inOut'; // 스탠바이미: 손 떼자마자 바로 움직이기 시작하게
     const tl = gsap.timeline({ onComplete: () => { busy = false; const qd = queued; queued = 0; if (qd) go(pos + qd); } });
 
     if (from.sec !== to.sec) {
       const track = panels[to.sec].querySelector('.track');
       gsap.set(track, { x: -to.sub * CONTENT_W });
       setTabs(to.sec);
-      tl.to(panels[from.sec], { width: 0, duration: dur, ease: 'power3.inOut' }, 0)
-        .fromTo(panels[to.sec], { width: 0 }, { width: CONTENT_W, duration: dur, ease: 'power3.inOut' }, 0);
+      tl.to(panels[from.sec], { width: 0, duration: dur, ease: EASE }, 0)
+        .fromTo(panels[to.sec], { width: 0 }, { width: CONTENT_W, duration: dur, ease: EASE }, 0);
     } else {
       const track = panels[to.sec].querySelector('.track');
-      tl.to(track, { x: -to.sub * CONTENT_W, duration: reduceMotion ? 0 : (LITE ? 0.7 : 0.9), ease: 'power3.inOut' }, 0);
+      tl.to(track, { x: -to.sub * CONTENT_W, duration: reduceMotion ? 0 : (LITE ? 0.5 : 0.9), ease: EASE }, 0);
     }
     setDots(to.sec, to.sub);
     // 등장 애니메이션의 "처음 상태(숨김)"를 장면이 들어오기 전에 바로 적용해야, 넘길 때 완성된 모습이 잠깐 보였다 사라지지 않음
@@ -578,7 +579,7 @@
       timer = null;
       if (ONE && !oneFailed) return;
       if (ANIM) { // 스탠바이미 가로: 영상 대신 장면 사진(still-N.webp)만, 5초마다 다음 카드로
-        timer = gsap.delayedCall(5.0, () => { if (alive) goTo(cur + 1); });
+        timer = gsap.delayedCall(3.3, () => { if (alive) goTo(cur + 1); }); // 사진이라 1.5배 빠르게
         return;
       }
       cards.forEach((c, i) => { if (i !== cur) unload(c); });
@@ -707,7 +708,7 @@
       anims.forEach((a) => a && a.pause && a.pause());
       // 등장 애니메이션은 1.6배 빠르게, 넘김이 거의 끝날 때(0.45초) 시작
       if (anims[0] && anims[0].timeScale) anims[0].timeScale(1.6);
-      gsap.delayedCall(0.45, () => { if (running.get(el) === anims) anims.forEach((a) => a && a.resume && a.resume()); });
+      gsap.delayedCall(0.35, () => { if (running.get(el) === anims) anims.forEach((a) => a && a.resume && a.resume()); });
     }
   }
   function leave(el) {
