@@ -465,7 +465,7 @@
     const cards = [...q(el, '.sc-card')];
     const caps = [...q(el, '.sc-cap')];
     const N = cards.length;
-    let cur = 0, timer = null, alive = true;
+    let cur = 0, timer = null, starter = null, alive = true;
     const offOf = (i) => { let o = ((i - cur) % N + N) % N; if (o > 3) o -= N; return o; };
     caps.forEach((c) => gsap.set(c.children, { rotation: -5, transformOrigin: '0 0' }));
     gsap.set(caps, { autoAlpha: 0 });
@@ -508,13 +508,19 @@
       if (v && v.dataset.src && !v.dataset.failed) {
         // 'playing' 직후엔 아직 검은 화면일 수 있어서, 실제로 재생 시간이 흐른 뒤에 영상을 보이게 함 (그 전엔 첫 장면 사진)
         v.onplaying = () => { if (timer) { timer.kill(); timer = null; } };
-        v.ontimeupdate = () => { if (v.currentTime > 0.3) { card.classList.add('has-video'); v.ontimeupdate = null; } };
+        v.ontimeupdate = () => { if (v.currentTime > 0.5) { card.classList.add('has-video'); v.ontimeupdate = null; } };
         v.onended = () => { if (alive) goTo(cur + 1); };
         v.onerror = () => { v.dataset.failed = '1'; fallback(SC_HOLD); };
-        if (!v.getAttribute('src')) { v.preload = 'auto'; v.poster = v.dataset.src.replace('.mp4', '.webp'); v.src = v.dataset.src; }
-        try { v.currentTime = 0; } catch (e) { /* 무시 */ }
-        const p = v.play(); if (p && p.catch) p.catch(() => {});
-        fallback(SC_HOLD + 12); // 영상이 끝내 안 나오면 그래도 다음 카드로
+        // 카드가 움직이는 동안 영상을 켜면 TV(webOS)에서 영상 화면이 다시 잡히며 검게 깜빡임
+        // → 이전 영상을 먼저 내리고, 카드 이동이 끝난 뒤에 재생 시작 (그동안은 첫 장면 사진)
+        if (starter) starter.kill();
+        starter = gsap.delayedCall(1.0, () => {
+          if (!alive) return;
+          if (!v.getAttribute('src')) { v.preload = 'auto'; v.poster = v.dataset.src.replace('.mp4', '.webp'); v.src = v.dataset.src; }
+          else { try { v.currentTime = 0; } catch (e) { /* 무시 */ } }
+          const p = v.play(); if (p && p.catch) p.catch(() => {});
+        });
+        fallback(SC_HOLD + 13); // 영상이 끝내 안 나오면 그래도 다음 카드로
       } else {
         fallback(SC_HOLD);
       }
@@ -570,6 +576,7 @@
       kill() {
         alive = false;
         if (timer) timer.kill();
+        if (starter) starter.kill();
         el.removeEventListener('click', onClick);
         el.removeEventListener('touchstart', onTS);
         el.removeEventListener('touchend', onTE);
@@ -599,7 +606,9 @@
     // 가벼운 모드: 페이지가 다 넘어간 뒤에 등장 애니메이션 시작 (넘기는 동안 동시에 돌면 버벅임)
     if (LITE && !reduceMotion) {
       anims.forEach((a) => a && a.pause && a.pause());
-      gsap.delayedCall(0.75, () => { if (running.get(el) === anims) anims.forEach((a) => a && a.resume && a.resume()); });
+      // 등장 애니메이션은 1.6배 빠르게, 넘김이 거의 끝날 때(0.45초) 시작
+      if (anims[0] && anims[0].timeScale) anims[0].timeScale(1.6);
+      gsap.delayedCall(0.45, () => { if (running.get(el) === anims) anims.forEach((a) => a && a.resume && a.resume()); });
     }
   }
   function leave(el) {

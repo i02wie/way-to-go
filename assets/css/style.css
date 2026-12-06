@@ -184,8 +184,9 @@ img { display: block; max-width: none; -webkit-user-drag: none; }
 .sc-card.is-current { cursor: default; }
 .sc-video { display: block; width: 100%; height: 100%; object-fit: cover; }
 /* 영상 위에 첫 장면 사진을 덮어 두고, 실제로 재생이 시작된 뒤에만 사진을 걷음 (TV에서 검은 화면이 안 보이게) */
-.sc-poster { position: absolute; left: 0; top: 0; width: 100%; height: 100%; object-fit: cover; z-index: 1; opacity: 1; transition: opacity .35s; pointer-events: none; }
-.sc-card.has-video .sc-poster { opacity: 0; }
+.sc-poster { position: absolute; left: 0; top: 0; width: 100%; height: 100%; object-fit: cover; z-index: 1; opacity: 1; transition: none; pointer-events: none; }
+/* 사진을 걷을 땐 부드럽게, 다시 덮을 땐 즉시 (영상 내리는 순간 검은 화면 안 보이게) */
+.sc-card.has-video .sc-poster { opacity: 0; transition: opacity .35s; }
 
 .sc-card[data-i="0"] { background-image: url(../video/scenario-1.webp); }
 .sc-card[data-i="1"] { background-image: url(../video/scenario-2.webp); }
