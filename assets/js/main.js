@@ -474,7 +474,8 @@
     el.querySelector('.sc-stage').appendChild(v);
     return v;
   }
-  if (!MOBILE) { const sc = document.querySelector('.s-scen'); if (sc) makeOne(sc); }
+  // (스탠바이미는 첫 화면이 먼저 뜨도록 3초 뒤에 불러옴)
+  if (!MOBILE) { const sc = document.querySelector('.s-scen'); if (sc) setTimeout(() => makeOne(sc), LITE ? 3000 : 0); }
   intros.scen = (el) => {
     const cards = [...q(el, '.sc-card')];
     const caps = [...q(el, '.sc-cap')];
@@ -519,7 +520,7 @@
     let one = null, oneSeg = 5, oneTick = null, oneFailed = false, seekTo = -1;
     if (ONE) {
       one = makeOne(el);
-      gsap.set(one, { scale: SC_MAIN });
+      gsap.set(one, { x: 0, scale: SC_MAIN });
       one.classList.remove('is-on');
       one.onerror = () => { oneFailed = true; one.classList.remove('is-on'); schedule(); };
     }
@@ -579,11 +580,16 @@
         else gsap.to(c, { ...vars, duration: 0.9, ease: 'power3.inOut', overwrite: true });
       });
     }
-    function moveTo(nn) { // 카드·자막만 옮김
+    function moveTo(nn) { // 카드·자막 옮기기 + 영상도 새 가운데 카드와 함께 옆에서 밀려 들어옴
+      const d = offOf(nn);
       hideCap(cur);
       cur = nn;
       place(true);
       showCap(cur, 0.55);
+      if (ONE && one && !oneFailed) {
+        if (Math.abs(d) === 1) gsap.fromTo(one, { x: d * SC_PITCH, scale: SC_SIDE }, { x: 0, scale: SC_MAIN, duration: 0.9, ease: 'power3.inOut', overwrite: true });
+        else gsap.set(one, { x: 0, scale: SC_MAIN });
+      }
     }
     function goTo(n) {
       const nn = ((n % N) + N) % N;
@@ -918,7 +924,10 @@
     gsap.set(panels[current.sec].querySelector('.track'), { x: -current.sub * CONTENT_W });
     setTabs(current.sec);
     setDots(current.sec, current.sub);
-    enter(slideEl(current.sec, current.sub));
+    const first = slideEl(current.sec, current.sub);
+    enter(first);
+    // 스탠바이미 앱: 켜자마자 첫 화면이 완성된 모습으로 바로 보이게 (등장 애니메이션 생략)
+    if (LITE) { const a = running.get(first); if (a && a[0] && a[0].progress) a[0].progress(1); }
   }
   /* ---------- 가로 화면: 5분 동안 아무 조작이 없으면 한글 표지로 돌아감 ---------- */
   // 영상·자동 넘김 같은 자동 애니메이션은 조작으로 치지 않음. 클릭·키·휠·터치·마우스 움직임만 셈.
@@ -957,6 +966,6 @@
   }
 
   if (document.fonts && document.fonts.ready) {
-    Promise.race([document.fonts.ready, new Promise((r) => setTimeout(r, 1500))]).then(start);
+    Promise.race([document.fonts.ready, new Promise((r) => setTimeout(r, LITE ? 300 : 1500))]).then(start);
   } else start();
 })();
