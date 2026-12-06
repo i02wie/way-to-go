@@ -449,7 +449,8 @@
       d.style.top = (card.offsetTop + d.dataset.fy * card.offsetHeight) + 'px';
     });
     const SWEEP = 1.5;
-    const loop = gsap.timeline({ repeat: -1, repeatDelay: 0, delay: TOBE_AT + 3.8 });
+    // 카드가 다 나타나고 약 1.2초 뒤에 부서지기 시작 (가벼운 모드는 등장이 1.6배 빠름)
+    const loop = gsap.timeline({ repeat: -1, repeatDelay: 0, delay: LITE && !MOBILE ? (TOBE_AT + 0.8) / 1.6 + 1.2 : TOBE_AT + 2.0 });
     loop.fromTo(card, { '--cut': '-8%' }, { '--cut': '100%', duration: SWEEP, ease: 'none' }, 0)
       .to(glow, { opacity: 0, duration: SWEEP, ease: 'power1.in' }, 0);
     bits.forEach((d) => {
@@ -461,7 +462,7 @@
     });
     loop.set(card, { '--cut': '-8%', opacity: 0, scale: 0.94 }, 3.4)
       .to([card, glow], { opacity: 1, scale: 1, duration: 1.0, ease: 'power2.out' }, 3.4)
-      .to({}, { duration: 3.0 }, 4.4);
+      .to({}, { duration: 1.2 }, 4.4); // 다시 나타난 뒤 1.2초 머물고 또 부서짐
     return [tl, loop];
   };
 
