@@ -779,3 +779,4 @@ html.m[lang="en"] .v-title { font-size: 44px; line-height: 58px; letter-spacing:
 .sc-one.is-on { visibility: visible; }
 .s-scen .sc-cap { z-index: 4; }
 .m .sc-one { display: none; }
+.sc-anim { position: absolute; left: 0; top: 0; width: 100%; height: 100%; object-fit: cover; z-index: 2; pointer-events: none; }

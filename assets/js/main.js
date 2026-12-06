@@ -484,7 +484,8 @@
     return v;
   }
   // (스탠바이미는 첫 화면이 먼저 뜨도록 3초 뒤에 불러옴)
-  if (!MOBILE) { const sc = document.querySelector('.s-scen'); if (sc) setTimeout(() => makeOne(sc), LITE ? 3000 : 0); }
+  // 스탠바이미(가벼운 모드)는 <video> 대신 움직이는 그림(anim-N.webp)을 써서 미리 불러올 필요 없음
+  if (!MOBILE && !LITE) { const sc = document.querySelector('.s-scen'); if (sc) makeOne(sc); }
   intros.scen = (el) => {
     const cards = [...q(el, '.sc-card')];
     const caps = [...q(el, '.sc-cap')];
@@ -525,7 +526,11 @@
     }
     // 가로 화면: 영상 6개를 이어 붙인 한 개의 영상(scenario-all.mp4)을 가운데 카드 자리에 띄워 끊김 없이 재생
     // (TV에서 영상을 바꿔 끼울 때마다 생기던 검은 화면을 없앰). 지금 몇 번째 영상인지에 따라 카드가 따라 움직임.
-    const ONE = !MOBILE;
+    // 스탠바이미(webOS)는 <video>를 화면 맨 위 별도 층에 그려서, 숨기거나 다시 켤 때 검게 깜빡이고 움직이면 늦게 따라옴
+    // → 가벼운 모드에선 영상 대신 움직이는 그림(assets/video/anim-N.webp, 15fps)을 카드 안에 넣어 카드와 똑같이 움직이게 함
+    const ANIM = LITE && !MOBILE;
+    const ONE = !MOBILE && !ANIM;
+    let animKey = 0;
     let one = null, oneSeg = 5, oneTick = null, oneFailed = false, seekTo = -1, resumer = null;
     if (ONE) {
       one = makeOne(el);
@@ -558,6 +563,19 @@
       if (timer) timer.kill();
       timer = null;
       if (ONE && !oneFailed) return;
+      if (ANIM) {
+        const fb = (sec) => { if (timer) timer.kill(); timer = gsap.delayedCall(sec, () => { if (alive) goTo(cur + 1); }); };
+        cards.forEach((c) => { const a = c.querySelector('.sc-anim'); if (a) a.remove(); });
+        const card = cards[cur], me = cur;
+        const a = document.createElement('img');
+        a.className = 'sc-anim'; a.alt = ''; a.decoding = 'async';
+        a.onload = () => { if (alive && cur === me) fb(5.0); }; // 영상 길이 5초
+        a.onerror = () => { a.remove(); if (alive && cur === me) fb(SC_HOLD); };
+        a.src = `assets/video/anim-${cur + 1}.webp?k=${++animKey}`; // 매번 처음부터 재생되도록 주소를 새로
+        card.appendChild(a);
+        fb(SC_HOLD + 6);
+        return;
+      }
       cards.forEach((c, i) => { if (i !== cur) unload(c); });
       const card = cards[cur], v = card.querySelector('video');
       const fallback = (sec) => { if (timer) timer.kill(); timer = gsap.delayedCall(sec, () => { if (alive) goTo(cur + 1); }); };
@@ -640,7 +658,8 @@
     const tl = gsap.timeline();
     // 제목·부가설명은 고정
     tl.from(q(el, '.sc-stage'), { x: 360, opacity: 0, duration: 1.1, ease: 'power3.out' }, 0.3)
-      .add(() => { showCap(cur); if (!(ONE && !oneFailed)) schedule(); }, 1.0);
+      .add(() => { showCap(cur); if (!(ONE && !oneFailed) && !ANIM) schedule(); }, 1.0);
+    if (ANIM) schedule();
     // 넘어오자마자 영상 재생 (자막 애니메이션을 기다리지 않음)
     if (ONE && !oneFailed) startOne(true);
     const ctl = {
@@ -654,6 +673,7 @@
         el.removeEventListener('click', onClick);
         el.removeEventListener('touchstart', onTS);
         el.removeEventListener('touchend', onTE);
+        cards.forEach((c) => { const a = c.querySelector('.sc-anim'); if (a) a.remove(); });
         cards.forEach((c) => { unload(c); gsap.killTweensOf(c); gsap.set(c, { clearProps: 'all' }); delete c.dataset.off; });
         caps.forEach((c) => { gsap.killTweensOf(c.children); gsap.set([c, ...c.children], { clearProps: 'all' }); });
       },
