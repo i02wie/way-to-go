@@ -7,7 +7,7 @@
   const panels = [...document.querySelectorAll('.panel')];
   const tabs = [...document.querySelectorAll('.tab')];
   // 스탠바이미(webOS) 등 느린 TV 기기: 무거운 흐림 효과·그림자를 빼서 가볍게
-  const LITE = /Web0S|webOS|SmartTV|NetCast/i.test(navigator.userAgent) || /[?&]lite\b/.test(location.search);
+  const LITE = /Web0S|webOS|SmartTV|NetCast/i.test(navigator.userAgent) || !!(window.PalmSystem || window.webOSSystem) || location.protocol === 'file:' || /[?&]lite\b/.test(location.search);
   document.documentElement.classList.toggle('lite', LITE);
   const blur = (px) => (LITE ? {} : { filter: `blur(${px}px)` });
 
@@ -461,6 +461,20 @@
   const SC_PITCH = 1088, SC_HOLD = 4.8;
   // 가로 화면: 가운데 영상은 더 크게, 양옆은 더 작게 (세로 화면은 그대로)
   const SC_MAIN = MOBILE ? 1 : 1.15, SC_SIDE = MOBILE ? 0.94 : 0.78;
+  // 가로 화면: 시나리오 영상은 사이트를 열 때 미리 불러 둠 (페이지에 오자마자 바로 재생되게)
+  function makeOne(el) {
+    let v = el.querySelector('.sc-one');
+    if (v) return v;
+    v = document.createElement('video');
+    v.className = 'sc-one';
+    v.muted = true; v.loop = true; v.playsInline = true;
+    v.setAttribute('muted', ''); v.setAttribute('playsinline', ''); v.setAttribute('aria-hidden', 'true');
+    v.preload = 'auto';
+    v.src = 'assets/video/scenario-all.mp4';
+    el.querySelector('.sc-stage').appendChild(v);
+    return v;
+  }
+  if (!MOBILE) { const sc = document.querySelector('.s-scen'); if (sc) makeOne(sc); }
   intros.scen = (el) => {
     const cards = [...q(el, '.sc-card')];
     const caps = [...q(el, '.sc-cap')];
@@ -499,9 +513,36 @@
       gsap.to(caps[i].children, { opacity: 0, y: -24, duration: 0.3, ease: 'power2.in', stagger: 0.05, overwrite: true,
         onComplete: () => gsap.set(caps[i], { autoAlpha: 0 }) });
     }
+    // 가로 화면: 영상 6개를 이어 붙인 한 개의 영상(scenario-all.mp4)을 가운데 카드 자리에 띄워 끊김 없이 재생
+    // (TV에서 영상을 바꿔 끼울 때마다 생기던 검은 화면을 없앰). 지금 몇 번째 영상인지에 따라 카드가 따라 움직임.
+    const ONE = !MOBILE;
+    let one = null, oneSeg = 5, oneTick = null, oneFailed = false;
+    if (ONE) {
+      one = makeOne(el);
+      gsap.set(one, { scale: SC_MAIN });
+      one.classList.remove('is-on');
+      one.onerror = () => { oneFailed = true; one.classList.remove('is-on'); schedule(); };
+    }
+    const segOf = () => Math.min(N - 1, Math.floor((one.currentTime + 0.05) / oneSeg));
+    function startOne(seek) {
+      if (one.duration) oneSeg = one.duration / N;
+      if (seek) { try { one.currentTime = cur * oneSeg + 0.02; } catch (e) { /* 무시 */ } }
+      const p = one.play(); if (p && p.catch) p.catch(() => {});
+      if (oneTick) oneTick.kill();
+      const tick = () => {
+        if (!alive) return;
+        if (one.duration) oneSeg = one.duration / N;
+        if (!one.paused && one.currentTime > 0.15) one.classList.add('is-on');
+        const sg = segOf();
+        if (one.classList.contains('is-on') && sg !== cur) moveTo(sg);
+        oneTick = gsap.delayedCall(0.08, tick);
+      };
+      tick();
+    }
     function schedule() {
       if (timer) timer.kill();
       timer = null;
+      if (ONE && !oneFailed) return;
       cards.forEach((c, i) => { if (i !== cur) unload(c); });
       const card = cards[cur], v = card.querySelector('video');
       const fallback = (sec) => { if (timer) timer.kill(); timer = gsap.delayedCall(sec, () => { if (alive) goTo(cur + 1); }); };
@@ -537,13 +578,17 @@
         else gsap.to(c, { ...vars, duration: 0.9, ease: 'power3.inOut', overwrite: true });
       });
     }
-    function goTo(n) {
-      const nn = ((n % N) + N) % N;
-      if (nn === cur) return;
+    function moveTo(nn) { // 카드·자막만 옮김
       hideCap(cur);
       cur = nn;
       place(true);
       showCap(cur, 0.55);
+    }
+    function goTo(n) {
+      const nn = ((n % N) + N) % N;
+      if (nn === cur) return;
+      moveTo(nn);
+      if (ONE && !oneFailed) { try { one.currentTime = cur * oneSeg + 0.02; } catch (e) { /* 무시 */ } return; }
       schedule();
     }
     const onClick = (e) => {
@@ -571,12 +616,16 @@
     const tl = gsap.timeline();
     // 제목·부가설명은 고정
     tl.from(q(el, '.sc-stage'), { x: 360, opacity: 0, duration: 1.1, ease: 'power3.out' }, 0.3)
-      .add(() => { showCap(cur); schedule(); }, 1.0);
+      .add(() => { showCap(cur); if (!(ONE && !oneFailed)) schedule(); }, 1.0);
+    // 넘어오자마자 영상 재생 (자막 애니메이션을 기다리지 않음)
+    if (ONE && !oneFailed) startOne(true);
     const ctl = {
       kill() {
         alive = false;
         if (timer) timer.kill();
         if (starter) starter.kill();
+        if (oneTick) oneTick.kill();
+        if (one) { one.pause(); one.classList.remove('is-on'); one.onerror = null; } // 영상은 내리지 않고 멈춰만 둠 (다시 올 때 검은 화면 없이 바로 재생)
         el.removeEventListener('click', onClick);
         el.removeEventListener('touchstart', onTS);
         el.removeEventListener('touchend', onTE);
