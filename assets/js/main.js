@@ -526,7 +526,7 @@
     // 가로 화면: 영상 6개를 이어 붙인 한 개의 영상(scenario-all.mp4)을 가운데 카드 자리에 띄워 끊김 없이 재생
     // (TV에서 영상을 바꿔 끼울 때마다 생기던 검은 화면을 없앰). 지금 몇 번째 영상인지에 따라 카드가 따라 움직임.
     const ONE = !MOBILE;
-    let one = null, oneSeg = 5, oneTick = null, oneFailed = false, seekTo = -1;
+    let one = null, oneSeg = 5, oneTick = null, oneFailed = false, seekTo = -1, resumer = null;
     if (ONE) {
       one = makeOne(el);
       gsap.set(one, { x: 0, scale: SC_MAIN });
@@ -542,11 +542,15 @@
       const tick = () => {
         if (!alive) return;
         if (one.duration) oneSeg = one.duration / N;
-        if (!one.paused && one.currentTime > 0.15) one.classList.add('is-on');
+        if (!one.paused && !one.seeking && !resumer && seekTo < 0 && one.currentTime > cur * oneSeg + 0.1) one.classList.add('is-on');
         const sg = segOf();
         if (seekTo >= 0) { if (!one.seeking && sg === seekTo) seekTo = -1; } // 넘기는 중(탐색 중)엔 카드를 되돌리지 않음
-        else if (one.classList.contains('is-on') && sg !== cur) moveTo(sg);
-        oneTick = gsap.delayedCall(0.08, tick);
+        else if (one.classList.contains('is-on') && !one.paused) {
+          // 지금 영상이 끝나기 직전(0.12초 전)에 미리 멈추고 다음 카드로 (다음 장면이 이전 카드 위에 비치지 않게)
+          const end = (cur + 1) * oneSeg;
+          if (sg !== cur || one.currentTime >= end - 0.12) goTo(sg !== cur ? sg : cur + 1);
+        }
+        oneTick = gsap.delayedCall(0.04, tick);
       };
       tick();
     }
@@ -595,9 +599,13 @@
       cur = nn;
       place(true);
       showCap(cur, 0.55);
+      // TV(webOS)는 움직이는 영상 화면이 카드보다 늦게 따라와서, 카드가 움직이는 동안엔 영상을 잠깐 멈추고 감춤
+      // → 새 카드는 그 영상의 첫 장면 사진(=멈춘 화면과 같은 장면)으로 들어오고, 자리 잡으면 그 자리에서 이어서 재생
       if (ONE && one && !oneFailed) {
-        if (Math.abs(d) === 1) gsap.fromTo(one, { x: d * SC_PITCH, scale: SC_SIDE }, { x: 0, scale: SC_MAIN, duration: 0.9, ease: 'power3.inOut', overwrite: true });
-        else gsap.set(one, { x: 0, scale: SC_MAIN });
+        one.pause();
+        one.classList.remove('is-on');
+        if (resumer) resumer.kill();
+        resumer = gsap.delayedCall(0.95, () => { resumer = null; if (alive && cur === nn) { const p = one.play(); if (p && p.catch) p.catch(() => {}); } });
       }
     }
     function goTo(n) {
@@ -641,6 +649,7 @@
         if (timer) timer.kill();
         if (starter) starter.kill();
         if (oneTick) oneTick.kill();
+        if (resumer) resumer.kill();
         if (one) { one.pause(); one.classList.remove('is-on'); one.onerror = null; } // 영상은 내리지 않고 멈춰만 둠 (다시 올 때 검은 화면 없이 바로 재생)
         el.removeEventListener('click', onClick);
         el.removeEventListener('touchstart', onTS);
