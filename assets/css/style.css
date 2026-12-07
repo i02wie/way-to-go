@@ -208,8 +208,7 @@ img { display: block; max-width: none; }
 @keyframes sgTouch { 0%, 6% { opacity: 0; transform: scale(.4); } 14%, 62% { opacity: .9; transform: scale(1.5); } 72%, 100% { opacity: 0; transform: scale(.4); } }
 @keyframes sgArrow { 0%, 14% { opacity: 0; transform: translateX(16px); } 50%, 70% { opacity: 1; transform: none; } 84%, 100% { opacity: 0; transform: none; } }
 /* 안내가 보이는 동안 개요의 페이지 점은 숨김 (같은 자리) */
-.panel[data-sec="1"] .dots { transition: opacity .4s ease; }
-.guide-on .panel[data-sec="1"] .dots { opacity: 0; pointer-events: none; }
+.guide-on .panel[data-sec="1"] .dots { display: none; }
 @media (prefers-reduced-motion: reduce) {
   .sg-top-arrow, .sg-arrow, .sg-finger, .sg-touch { animation: none; }
   .sg-finger { transform: translateX(-40px); }
