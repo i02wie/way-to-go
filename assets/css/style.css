@@ -184,12 +184,13 @@ img { display: block; max-width: none; }
 /* 오른쪽 위 기준으로 1.3배 */
 .sg-top {
   right: calc(var(--guide-r, 420px) + 79.5px); top: 30px;
-  display: flex; flex-direction: column; align-items: flex-end; gap: 4px;
+  display: flex; flex-direction: column; align-items: center; gap: 4px;
   transform: scale(1.3); transform-origin: top right;
 }
 .sg-text { font: 600 32px/normal var(--f-pre); letter-spacing: -0.96px; white-space: nowrap; color: var(--black); }
-.sg-hand { position: relative; display: block; width: 270px; height: 190px; }
-.sg-arrow { position: absolute; left: 0; top: 4px; width: 208px; height: 55px; animation: sgArrow 2s ease-in-out infinite; }
+.sg-hand { position: relative; display: block; width: 270px; height: 190px; overflow: visible; }
+.sg-hand svg { overflow: visible; }
+.sg-arrow { position: absolute; left: 31px; top: 4px; width: 208px; height: 55px; animation: sgArrow 2s ease-in-out infinite; }
 .sg-finger { filter: drop-shadow(0 4px 10px rgba(0, 0, 0, .25)); position: absolute; left: 116px; top: 22px; width: 128px; height: 160px; animation: sgFinger 2s ease-in-out infinite; transform-origin: 40% 10%; }
 .sg-touch { animation: sgTouch 2s ease-in-out infinite; transform-origin: 27px 9px; }
 @keyframes sgFinger {
