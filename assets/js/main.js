@@ -82,12 +82,15 @@
   const guide = document.getElementById('swipeGuide');
   function setGuide(p, sec, animate) {
     if (!guide || MOBILE) return;
-    guide.classList.toggle('is-on', p <= GUIDE_UNTIL);
-    guide.classList.toggle('at-top', p === 0); // 표지는 위(원래 안내 자리), 개요는 아래(글·카드와 안 겹침)
-    // 안내는 지금 열린 페이지 오른쪽 끝(숫자 탭 바로 왼쪽)에 붙음
-    const r = (tabs.filter((t) => +t.dataset.sec > sec).length) * 84;
-    if (animate && !reduceMotion) gsap.to(guide, { '--guide-r': r + 'px', duration: 1.0, ease: 'power3.inOut' });
-    else gsap.set(guide, { '--guide-r': r + 'px' });
+    const on = p <= GUIDE_UNTIL;
+    guide.classList.toggle('is-on', on);
+    stage.classList.toggle('guide-on', on);
+    // 안내는 지금 열린 페이지 기준: 오른쪽 위(숫자 탭 바로 왼쪽), 아래 가운데
+    const l = tabs.filter((t) => +t.dataset.sec <= sec).length * 84;
+    const r = tabs.filter((t) => +t.dataset.sec > sec).length * 84;
+    const v = { '--guide-l': l + 'px', '--guide-r': r + 'px' };
+    if (animate && !reduceMotion) gsap.to(guide, { ...v, duration: 1.0, ease: 'power3.inOut' });
+    else gsap.set(guide, v);
   }
 
   /* ---------- 이동 ---------- */
