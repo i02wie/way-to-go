@@ -171,7 +171,7 @@ img { display: block; max-width: none; }
   .tab, .dots button { transition: none; }
 }
 
-/* ---------- 넘김 안내 (앞 3장: 표지·개요-1·개요-2) ---------- */
+/* ---------- 넘김 안내 (표지에서만) ---------- */
 /* 오른쪽 숫자 탭을 다음 장 버튼으로 착각하지 않게: 오른쪽 위 원래 안내를 조금 크게 + 아래 가운데 손가락 스와이프 그림 */
 .s-cover .next-hint { display: none; } /* 표지 안내는 아래 .sg-top 이 같은 자리에 대신 보여줌 */
 .swipe-guide {
@@ -207,8 +207,6 @@ img { display: block; max-width: none; }
 }
 @keyframes sgTouch { 0%, 6% { opacity: 0; transform: scale(.4); } 14%, 62% { opacity: .9; transform: scale(1.5); } 72%, 100% { opacity: 0; transform: scale(.4); } }
 @keyframes sgArrow { 0%, 14% { opacity: 0; transform: translateX(16px); } 50%, 70% { opacity: 1; transform: none; } 84%, 100% { opacity: 0; transform: none; } }
-/* 안내가 보이는 동안 개요의 페이지 점은 숨김 (같은 자리) */
-.guide-on .panel[data-sec="1"] .dots { display: none; }
 @media (prefers-reduced-motion: reduce) {
   .sg-top-arrow, .sg-arrow, .sg-finger, .sg-touch { animation: none; }
   .sg-finger { transform: translateX(-40px); }
