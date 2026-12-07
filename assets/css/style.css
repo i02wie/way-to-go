@@ -172,7 +172,7 @@ img { display: block; max-width: none; }
 }
 
 /* ---------- 넘김 안내 (표지에서만) ---------- */
-/* 오른쪽 숫자 탭을 다음 장 버튼으로 착각하지 않게: 오른쪽 위 원래 안내를 조금 크게 + 아래 가운데 손가락 스와이프 그림 */
+/* 오른쪽 숫자 탭을 다음 장 버튼으로 착각하지 않게: 오른쪽 위(원래 안내 자리)에 손가락이 옆으로 미는 그림 + 글 */
 .s-cover .next-hint { display: none; } /* 표지 안내는 아래 .sg-top 이 같은 자리에 대신 보여줌 */
 .swipe-guide {
   position: absolute; inset: 0; z-index: 20; pointer-events: none;
@@ -180,36 +180,28 @@ img { display: block; max-width: none; }
 }
 .swipe-guide.is-on { opacity: 1; visibility: visible; transition: opacity .5s ease .3s, visibility 0s; }
 .swipe-guide.is-on button { pointer-events: auto; }
-.swipe-guide:not(.on-cover) .sg-top { display: none; } /* 오른쪽 위 안내는 표지에서만 */
 .swipe-guide button { position: absolute; cursor: pointer; }
-/* 오른쪽 위: 원래 표지 안내와 같은 모양·자리, 오른쪽 위 기준으로 1.3배 */
+/* 오른쪽 위 기준으로 1.3배 */
 .sg-top {
-  right: calc(var(--guide-r, 420px) + 79.5px); top: 66.27px; width: 222.5px; height: 84px; text-align: right;
+  right: calc(var(--guide-r, 420px) + 79.5px); top: 30px;
+  display: flex; flex-direction: column; align-items: flex-end; gap: 4px;
   transform: scale(1.3); transform-origin: top right;
 }
-.sg-top-arrow { position: absolute; left: 0; top: 0; animation: sgNudge 1.6s ease-in-out infinite; }
-.sg-top span { position: absolute; right: 0; top: 45.73px; font: 600 32px/normal var(--f-pre); letter-spacing: -0.96px; white-space: nowrap; color: var(--black); }
-@keyframes sgNudge { 0%, 100% { transform: none; } 50% { transform: translateX(16px); } }
-/* 아래 가운데: 손가락이 화면을 옆으로 미는 그림 */
-.sg-pill {
-  left: calc(var(--guide-l, 0px) + 1070px); top: 1290px; width: 280px; height: 132px; margin-left: -140px;
-  background: none;
-}
-.sg-hand { position: absolute; left: 50%; top: 50%; width: 176px; height: 124px; margin: -62px 0 0 -88px; }
-.sg-arrow { position: absolute; left: 0; top: 2px; width: 136px; height: 36px; animation: sgArrow 2s ease-in-out infinite; }
-.sg-finger { filter: drop-shadow(0 4px 10px rgba(0, 0, 0, .25)); position: absolute; left: 76px; top: 14px; width: 84px; height: 105px; animation: sgFinger 2s ease-in-out infinite; transform-origin: 40% 10%; }
+.sg-text { font: 600 32px/normal var(--f-pre); letter-spacing: -0.96px; white-space: nowrap; color: var(--black); }
+.sg-hand { position: relative; display: block; width: 270px; height: 190px; }
+.sg-arrow { position: absolute; left: 0; top: 4px; width: 208px; height: 55px; animation: sgArrow 2s ease-in-out infinite; }
+.sg-finger { filter: drop-shadow(0 4px 10px rgba(0, 0, 0, .25)); position: absolute; left: 116px; top: 22px; width: 128px; height: 160px; animation: sgFinger 2s ease-in-out infinite; transform-origin: 40% 10%; }
 .sg-touch { animation: sgTouch 2s ease-in-out infinite; transform-origin: 27px 9px; }
 @keyframes sgFinger {
-  0%, 12% { transform: translateX(22px) rotate(0); }
-  62%, 74% { transform: translateX(-76px) rotate(-8deg); }
-  100% { transform: translateX(22px) rotate(0); }
-}
+  0%, 12% { transform: translateX(26px) rotate(0); }
+  62%, 74% { transform: translateX(-116px) rotate(-8deg); }
+  100% { transform: translateX(26px) rotate(0); }
 }
 @keyframes sgTouch { 0%, 6% { opacity: 0; transform: scale(.4); } 14%, 62% { opacity: .9; transform: scale(1.5); } 72%, 100% { opacity: 0; transform: scale(.4); } }
 @keyframes sgArrow { 0%, 14% { opacity: 0; transform: translateX(16px); } 50%, 70% { opacity: 1; transform: none; } 84%, 100% { opacity: 0; transform: none; } }
 @media (prefers-reduced-motion: reduce) {
-  .sg-top-arrow, .sg-arrow, .sg-finger, .sg-touch { animation: none; }
-  .sg-finger { transform: translateX(-40px); }
+  .sg-arrow, .sg-finger, .sg-touch { animation: none; }
+  .sg-finger { transform: translateX(-60px); }
 }
 .m .swipe-guide { display: none; }
 

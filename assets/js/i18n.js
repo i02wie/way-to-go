@@ -7,7 +7,6 @@
     langBtn: 'KR',
     langAria: '한국어로 보기',
     next: 'Swipe to explore',
-    nextAria: 'Next page',
     cover1: 'An AI interaction',
     cover2: 'that steps back',
     cover3: 'to keep you in the moment',
