@@ -77,8 +77,8 @@
     return panels[sec].querySelectorAll('.slide')[sub];
   }
 
-  /* ---------- 넘김 안내: 앞 3장(표지·개요-1·개요-2)에서만 크게 보임 ---------- */
-  const GUIDE_UNTIL = 2;
+  /* ---------- 넘김 안내: 표지에서만 보임 ---------- */
+  const GUIDE_UNTIL = 0; // 표지에서만
   const guide = document.getElementById('swipeGuide');
   function setGuide(p, sec, animate) {
     if (!guide || MOBILE) return;
