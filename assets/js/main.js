@@ -77,6 +77,19 @@
     return panels[sec].querySelectorAll('.slide')[sub];
   }
 
+  /* ---------- 넘김 안내: 앞 3장(표지·개요-1·개요-2)에서만 크게 보임 ---------- */
+  const GUIDE_UNTIL = 2;
+  const guide = document.getElementById('swipeGuide');
+  function setGuide(p, sec, animate) {
+    if (!guide || MOBILE) return;
+    guide.classList.toggle('is-on', p <= GUIDE_UNTIL);
+    guide.classList.toggle('at-top', p === 0); // 표지는 위(원래 안내 자리), 개요는 아래(글·카드와 안 겹침)
+    // 안내는 지금 열린 페이지 오른쪽 끝(숫자 탭 바로 왼쪽)에 붙음
+    const r = (tabs.filter((t) => +t.dataset.sec > sec).length) * 84;
+    if (animate && !reduceMotion) gsap.to(guide, { '--guide-r': r + 'px', duration: 1.0, ease: 'power3.inOut' });
+    else gsap.set(guide, { '--guide-r': r + 'px' });
+  }
+
   /* ---------- 이동 ---------- */
   function go(target) {
     if (target < 0 || target >= order.length || target === pos || busy) return;
@@ -104,6 +117,7 @@
 
     pos = target;
     current = to;
+    setGuide(pos, to.sec, true);
     try { history.replaceState(null, '', `#${to.sec}-${to.sub + 1}`); } catch (e) { /* 무시 */ }
   }
   const next = () => go(pos + 1);
@@ -803,41 +817,50 @@
     gsap.set(panels[current.sec].querySelector('.track'), { x: -current.sub * CONTENT_W });
     setTabs(current.sec);
     setDots(current.sec, current.sub);
+    setGuide(pos, current.sec, false);
     enter(slideEl(current.sec, current.sub));
   }
-  /* ---------- 가로 화면: 5분 동안 아무 조작이 없으면 한글 표지로 돌아감 ---------- */
-  // 영상·자동 넘김 같은 자동 애니메이션은 조작으로 치지 않음. 클릭·키·휠·터치·마우스 움직임만 셈.
-  const IDLE_MS = 5 * 60 * 1000;
+  /* ---------- 1분 동안 아무 조작이 없으면 한글 표지(첫 화면)로 돌아감 (가로·세로 모두) ---------- */
+  // 영상·자동 넘김 같은 자동 애니메이션은 조작으로 치지 않음. 클릭·키·휠·터치·마우스 움직임·스크롤만 셈.
+  const IDLE_MS = 60 * 1000;
   let idleTimer = 0;
   function resetIdle() {
     clearTimeout(idleTimer);
     idleTimer = setTimeout(goHomeIdle, IDLE_MS);
   }
+  const atHome = () => (MOBILE ? window.scrollY < 4 : pos === 0);
+  function home() {
+    if (MOBILE) {
+      window.scrollTo({ top: 0, behavior: 'instant' });
+      document.querySelectorAll('.m-swipe').forEach((r) => { r.scrollLeft = 0; });
+    } else go(0);
+  }
   function goHomeIdle() {
     const L = window.WTG_LANG;
     const needLang = L && L.get() !== 'ko';
-    if (pos === 0 && !needLang) { resetIdle(); return; }
-    if (busy) { idleTimer = setTimeout(goHomeIdle, 1500); return; }
-    if (!needLang) { go(0); resetIdle(); return; }
-    // 영어였으면 화면을 살짝 어둡게 했다가 한글로 바꾸고 표지로 이동
-    const fade = reduceMotion ? 0 : 0.35;
-    gsap.to(stage, {
-      opacity: 0, duration: fade, ease: 'power1.in',
+    if (atHome() && !needLang) { resetIdle(); return; }
+    if (!MOBILE && busy) { idleTimer = setTimeout(goHomeIdle, 1500); return; }
+    // 화면을 살짝 어둡게 했다가 (영어였으면 한글로 바꾸고) 첫 화면으로
+    const target = MOBILE ? document.body : stage;
+    gsap.to(target, {
+      opacity: 0, duration: reduceMotion ? 0 : 0.35, ease: 'power1.in',
       onComplete: () => {
-        L.apply('ko');
-        go(0);
-        gsap.to(stage, { opacity: 1, duration: reduceMotion ? 0 : 0.6, ease: 'power1.out' });
+        if (needLang) L.apply('ko');
+        home();
+        gsap.to(target, { opacity: 1, duration: reduceMotion ? 0 : 0.6, ease: 'power1.out', clearProps: 'opacity' });
       },
     });
     resetIdle();
   }
-  if (!MOBILE) {
+  {
     let lastMove = 0;
-    ['pointerdown', 'keydown', 'wheel', 'touchstart'].forEach((t) => window.addEventListener(t, resetIdle, { passive: true, capture: true }));
-    window.addEventListener('pointermove', () => {
+    const throttled = () => {
       const now = Date.now();
       if (now - lastMove > 1000) { lastMove = now; resetIdle(); }
-    }, { passive: true });
+    };
+    ['pointerdown', 'keydown', 'wheel', 'touchstart'].forEach((t) => window.addEventListener(t, resetIdle, { passive: true, capture: true }));
+    window.addEventListener('pointermove', throttled, { passive: true });
+    window.addEventListener('scroll', throttled, { passive: true }); // 페이지 스크롤만 (자동으로 넘어가는 카드 줄은 제외)
     resetIdle();
   }
 
