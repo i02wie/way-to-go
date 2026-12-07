@@ -180,6 +180,7 @@ img { display: block; max-width: none; }
 }
 .swipe-guide.is-on { opacity: 1; visibility: visible; transition: opacity .5s ease .3s, visibility 0s; }
 .swipe-guide.is-on button { pointer-events: auto; }
+.swipe-guide:not(.on-cover) .sg-top { display: none; } /* 오른쪽 위 안내는 표지에서만 */
 .swipe-guide button { position: absolute; cursor: pointer; }
 /* 오른쪽 위: 원래 표지 안내와 같은 모양·자리, 오른쪽 위 기준으로 1.3배 */
 .sg-top {
@@ -192,11 +193,11 @@ img { display: block; max-width: none; }
 /* 아래 가운데: 손가락이 화면을 옆으로 미는 그림 */
 .sg-pill {
   left: calc(var(--guide-l, 0px) + 1070px); top: 1290px; width: 280px; height: 132px; margin-left: -140px;
-  border-radius: 66px; background: rgba(26, 26, 26, .82); box-shadow: 0 12px 40px rgba(0, 0, 0, .22);
+  background: none;
 }
 .sg-hand { position: absolute; left: 50%; top: 50%; width: 176px; height: 124px; margin: -62px 0 0 -88px; }
 .sg-arrow { position: absolute; left: 0; top: 2px; width: 136px; height: 36px; animation: sgArrow 2s ease-in-out infinite; }
-.sg-finger { position: absolute; left: 76px; top: 14px; width: 84px; height: 105px; animation: sgFinger 2s ease-in-out infinite; transform-origin: 40% 10%; }
+.sg-finger { filter: drop-shadow(0 4px 10px rgba(0, 0, 0, .25)); position: absolute; left: 76px; top: 14px; width: 84px; height: 105px; animation: sgFinger 2s ease-in-out infinite; transform-origin: 40% 10%; }
 .sg-touch { animation: sgTouch 2s ease-in-out infinite; transform-origin: 27px 9px; }
 @keyframes sgFinger {
   0%, 12% { transform: translateX(22px) rotate(0); }

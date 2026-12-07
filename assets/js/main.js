@@ -84,6 +84,7 @@
     if (!guide || MOBILE) return;
     const on = p <= GUIDE_UNTIL;
     guide.classList.toggle('is-on', on);
+    guide.classList.toggle('on-cover', p === 0);
     stage.classList.toggle('guide-on', on);
     // 안내는 지금 열린 페이지 기준: 오른쪽 위(숫자 탭 바로 왼쪽), 아래 가운데
     const l = tabs.filter((t) => +t.dataset.sec <= sec).length * 84;
