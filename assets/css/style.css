@@ -209,6 +209,10 @@ img { display: block; max-width: none; -webkit-user-drag: none; }
 .lite .sg-finger { filter: none; will-change: transform; }
 .lite .sg-arrow { will-change: transform, opacity; }
 .lite .sg-touch { animation: none; opacity: 0; }
+/* 스탠바이미 가로 시나리오: 카드엔 사진 한 장만 (배경 그림·영상 칸·그림자 없이) → 넘길 때 그릴 게 적음 */
+.lite:not(.m) .sc-card { background-image: none !important; box-shadow: none; }
+.lite:not(.m) .sc-card video { display: none; }
+.lite:not(.m) .sc-cap p { will-change: transform, opacity; } /* 자막은 처음부터 따로 된 층 → 나타날 때 층을 새로 만들지 않음 */
 /* 안내가 안 보이는 페이지(표지 말고 전부)에서는 손·화살표 애니메이션을 멈춤 (숨겨져도 계속 돌고 있었음) */
 .lite .swipe-guide:not(.is-on) .sg-arrow, .lite .swipe-guide:not(.is-on) .sg-finger { animation: none; }
 

@@ -10,6 +10,14 @@
   const LITE = /Web0S|webOS|SmartTV|NetCast/i.test(navigator.userAgent) || !!(window.PalmSystem || window.webOSSystem) || location.protocol === 'file:' || /[?&]lite\b/.test(location.search);
   document.documentElement.classList.toggle('lite', LITE);
   const blur = (px) => (LITE ? {} : { filter: `blur(${px}px)` });
+  // 스탠바이미 앱: 사진은 기기 안 파일이라 처음에 다 불러 두고 미리 풀어 둠
+  // (나중에 불러오기(lazy)면 페이지를 넘기는 순간 사진을 읽고 푸느라 화면이 턱 걸림)
+  if (LITE) {
+    document.querySelectorAll('img').forEach((im) => {
+      if (im.loading === 'lazy') im.loading = 'eager';
+      if (im.decode) im.decode().catch(() => {});
+    });
+  }
 
   /* ---------- 화면 모드: 가로 = 2560×1440 무대, 세로 = 위아래 스크롤 ---------- */
   const MOBILE_W = 780; // 세로 화면은 폭 780px 기준으로 만들고 화면 폭에 맞게 확대/축소
@@ -115,8 +123,22 @@
       const track = panels[to.sec].querySelector('.track');
       gsap.set(track, { x: -to.sub * CONTENT_W });
       setTabs(to.sec);
-      tl.to(panels[from.sec], { width: 0, duration: dur, ease: EASE }, 0)
-        .fromTo(panels[to.sec], { width: 0 }, { width: CONTENT_W, duration: dur, ease: EASE }, 0);
+      if (LITE) {
+        // 스탠바이미: 폭을 매 프레임 바꾸면 화면 전체를 다시 계산·다시 그려서 버벅임 → 폭은 한 번에 바꾸고 위치(transform)만 움직임
+        const fp = panels[from.sec], tp = panels[to.sec];
+        const lo = Math.min(from.sec, to.sec), hi = Math.max(from.sec, to.sec);
+        const kids = [...panels[lo].parentElement.children];
+        const moving = kids.slice(kids.indexOf(panels[lo]) + 1, kids.indexOf(panels[hi]) + 1);
+        const dx = to.sec > from.sec ? CONTENT_W : -CONTENT_W;
+        gsap.set(fp, { width: 0, overflow: 'visible' }); // 떠나는 페이지 내용은 제자리에 둔 채 (덮이거나 밀려남)
+        gsap.set(tp, { width: CONTENT_W });
+        tl.fromTo(moving, { x: dx }, { x: 0, duration: dur, ease: EASE, force3D: true }, 0)
+          .add(() => gsap.set(moving, { clearProps: 'transform' }))
+          .add(() => gsap.set(fp, { clearProps: 'overflow' }));
+      } else {
+        tl.to(panels[from.sec], { width: 0, duration: dur, ease: EASE }, 0)
+          .fromTo(panels[to.sec], { width: 0 }, { width: CONTENT_W, duration: dur, ease: EASE }, 0);
+      }
     } else {
       const track = panels[to.sec].querySelector('.track');
       tl.to(track, { x: -to.sub * CONTENT_W, duration: reduceMotion ? 0 : (LITE ? 0.25 : 0.9), ease: EASE }, 0);
@@ -559,7 +581,9 @@
     function showCap(i, delay = 0) {
       const ps = caps[i].children;
       gsap.set(caps[i], { autoAlpha: 1 });
-      gsap.fromTo(ps, { opacity: 0, scale: 0.5, y: 30 }, { opacity: 1, scale: 1, y: 0, duration: 0.6, ease: 'back.out(2.2)', stagger: 0.14, delay, overwrite: true });
+      // 스탠바이미: 글자 확대(scale) 없이 살짝 올라오며 나타남 (글자를 매 프레임 다시 그리지 않게)
+      if (LITE && !MOBILE) gsap.fromTo(ps, { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.4, ease: 'power2.out', stagger: 0.1, delay, overwrite: true });
+      else gsap.fromTo(ps, { opacity: 0, scale: 0.5, y: 30 }, { opacity: 1, scale: 1, y: 0, duration: 0.6, ease: 'back.out(2.2)', stagger: 0.14, delay, overwrite: true });
     }
     function hideCap(i) {
       gsap.to(caps[i].children, { opacity: 0, y: -24, duration: 0.3, ease: 'power2.in', stagger: 0.05, overwrite: true,
@@ -570,7 +594,7 @@
     // 스탠바이미(webOS)는 <video>를 화면 맨 위 별도 층에 그려서, 숨기거나 다시 켤 때 검게 깜빡이고 움직이면 늦게 따라옴
     // → 가벼운 모드에선 영상 대신 움직이는 그림(assets/video/anim-N.webp, 15fps)을 카드 안에 넣어 카드와 똑같이 움직이게 함
     const ANIM = LITE && !MOBILE;
-    if (ANIM) cards.forEach((c, i) => { const im = c.querySelector('.sc-poster'); if (im) im.src = `assets/img/still-${i + 1}.webp`; });
+    if (ANIM) cards.forEach((c, i) => { const im = c.querySelector('.sc-poster'); if (im) { im.decoding = 'sync'; im.src = `assets/img/still-${i + 1}.webp`; if (im.decode) im.decode().catch(() => {}); } });
     const ONE = false; // (이어 붙인 영상 방식은 안 씀: 웹은 카드마다 영상, 스탠바이미는 움직이는 그림)
     let one = null, oneSeg = 5, oneTick = null, oneFailed = false, seekTo = -1, resumer = null;
     if (ONE) {
