@@ -94,7 +94,7 @@
     const l = tabs.filter((t) => +t.dataset.sec <= sec).length * 84;
     const r = tabs.filter((t) => +t.dataset.sec > sec).length * 84;
     const v = { '--guide-l': l + 'px', '--guide-r': r + 'px' };
-    if (animate && !reduceMotion) gsap.to(guide, { ...v, duration: 1.0, ease: 'power3.inOut' });
+    if (animate && !reduceMotion && !LITE) gsap.to(guide, { ...v, duration: 1.0, ease: 'power3.inOut' });
     else gsap.set(guide, v);
   }
 
