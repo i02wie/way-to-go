@@ -410,6 +410,7 @@
 
   intros.prop2 = (el) => {
     const tl = gsap.timeline();
+    if (LITE && !MOBILE) return [tl]; // 스탠바이미 가로 (애옹님 요청): 제안-2는 움직임 없이 완성된 화면 그대로
     const sks = [...q(el, '.sk')]; // 불꽃 → 일몰 → 생일 → 건배 (아래 → 위)
     headIn(tl, el);
     // 손그림 종이가 위에서 한 장씩 툭 내려앉음
@@ -433,6 +434,7 @@
   intros.prop3 = (el) => {
     const tl = gsap.timeline();
     if (MOBILE) return [tl]; // 세로 화면: 카드를 넘길 때마다 따로 재생 (startMobile)
+    if (LITE) return [tl]; // 스탠바이미 가로 (애옹님 요청): 제안-3도 움직임 없이 완성된 화면 그대로
     headIn(tl, el);
     // 섹션별 배경과 제목은 고정
     tl.from(q(el, '.p3-ill'), { opacity: 0, y: 20, duration: 0.9, ease: 'power2.out', stagger: 0.15 }, 0.9)
