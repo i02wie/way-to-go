@@ -216,8 +216,6 @@ img { display: block; max-width: none; -webkit-user-drag: none; }
 .lite:not(.m) .film-row { will-change: transform; }
 .lite:not(.m) .slide.is-live .film-row { animation: wtgFilm 60s linear infinite; } /* 필름 띠: 보이는 동안만, GPU가 직접 돌림 */
 @keyframes wtgFilm { from { transform: translateX(0); } to { transform: translateX(-2970px); } }
-.lite:not(.m) .slide.is-live .ai-char { animation: wtgFloat 2.4s ease-in-out 1.5s infinite alternate; will-change: transform; }
-@keyframes wtgFloat { from { transform: translateY(0); } to { transform: translateY(-12px); } }
 .lite:not(.m) .sc-cap p { will-change: transform, opacity; } /* 자막은 처음부터 따로 된 층 → 나타날 때 층을 새로 만들지 않음 */
 /* 안내가 안 보이는 페이지(표지 말고 전부)에서는 손·화살표 애니메이션을 멈춤 (숨겨져도 계속 돌고 있었음) */
 .lite .swipe-guide:not(.is-on) .sg-arrow, .lite .swipe-guide:not(.is-on) .sg-finger { animation: none; }

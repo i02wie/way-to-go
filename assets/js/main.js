@@ -46,6 +46,16 @@
   });
   fit();
 
+  // 스탠바이미 앱 (애옹님 요청): 제안-4(As is / To be) 페이지는 빼고, 제안의 페이지 점 개수도 그만큼 줄임
+  if (LITE) {
+    const p4 = document.querySelector('.s-prop4');
+    if (p4) {
+      const panel = p4.closest('.panel');
+      p4.remove();
+      const d = panel && panel.querySelector('.dots');
+      if (d) d.dataset.count = panel.querySelectorAll('.slide').length;
+    }
+  }
   /* ---------- 슬라이드 순서 (섹션, 하위 페이지) ---------- */
   const order = [];
   panels.forEach((p) => {
@@ -296,6 +306,7 @@
 
   intros.bg2 = (el) => {
     const tl = gsap.timeline();
+    if (LITE) return [tl]; // 스탠바이미 앱 (애옹님 요청): 배경-2는 움직임 없이 완성된 화면 그대로
     // 제목·설명, 원 그라데이션은 피그마 그대로 고정
     if (!MOBILE) tl.from(q(el, '.ring'), { opacity: 0, scale: LITE ? 1 : 0.6, duration: 1.4, ease: 'power3.out', stagger: 0.12 }, 0.1)
       .from(q(el, '.calm-woman'), { opacity: 0, duration: 1.6, ease: 'power1.out' }, 0.7)
