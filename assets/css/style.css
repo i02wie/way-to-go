@@ -188,7 +188,7 @@ img { display: block; max-width: none; -webkit-user-drag: none; }
   transform: scale(1.3); transform-origin: top right;
 }
 .sg-text { font: 600 24px/normal var(--f-pre); letter-spacing: -0.72px; white-space: nowrap; color: var(--black); }
-.sg-hand { position: relative; display: block; width: 180px; height: 127px; overflow: visible; zoom: 0.5; } /* 손 그림은 절반 크기 */
+.sg-hand { position: relative; display: block; width: 180px; height: 127px; overflow: visible; }
 .sg-hand svg { overflow: visible; }
 .sg-arrow { position: absolute; left: 21px; top: 3px; width: 139px; height: 37px; animation: sgArrow 2s ease-in-out infinite; }
 .sg-finger { filter: drop-shadow(0 3px 7px rgba(0, 0, 0, .25)); position: absolute; left: 77px; top: 15px; width: 85px; height: 107px; animation: sgFinger 2s ease-in-out infinite; transform-origin: 40% 10%; }
@@ -209,6 +209,8 @@ img { display: block; max-width: none; -webkit-user-drag: none; }
 .lite .sg-finger { filter: none; will-change: transform; }
 .lite .sg-arrow { will-change: transform, opacity; }
 .lite .sg-touch { animation: none; opacity: 0; }
+/* 안내가 안 보이는 페이지(표지 말고 전부)에서는 손·화살표 애니메이션을 멈춤 (숨겨져도 계속 돌고 있었음) */
+.lite .swipe-guide:not(.is-on) .sg-arrow, .lite .swipe-guide:not(.is-on) .sg-finger { animation: none; }
 
 /* ---------- 4 시나리오 ---------- */
 .s-scen { background: var(--green); }

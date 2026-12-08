@@ -236,6 +236,8 @@
       tl.from(q(el, '.wtg-letter'), { yPercent: 110, opacity: 0, duration: 1.1, ease: 'power4.out', stagger: 0.08 })
         .from(q(el, '.chip'), { opacity: 0, y: 40, scale: 0.85, duration: 0.7, ease: 'back.out(2)', stagger: 0.14 }, 0.35)
         .from(q(el, '.lang, .next-hint'), { opacity: 0, y: -20, duration: 0.6, ease: 'power2.out', stagger: 0.1 }, 0.6);
+      // 스탠바이미: 표지의 화살표는 숨겨져 있으므로(손 안내가 대신) 보이지 않는 반복 애니메이션을 돌리지 않음
+      if (LITE) return [tl];
       const nudge = gsap.to(q(el, '.next-arrow'), { x: 16, duration: 0.8, ease: 'sine.inOut', repeat: -1, yoyo: true, delay: 1.4 });
       return [tl, nudge];
     },
@@ -331,9 +333,10 @@
         gsap.set([morph, from, to, ...after], { clearProps: 'width,transform,backgroundColor,opacity' });
       });
     // 사진이 아주 천천히 다가왔다 멀어짐
-    const breathe = gsap.to(q(el, '.bg-photo img'), { scale: 1.04, duration: 9, ease: 'sine.inOut', repeat: -1, yoyo: true, delay: 3.2 });
+    // (스탠바이미: 화면 가득한 사진을 계속 움직이면 기기가 쉬지 못하므로 생략)
+    const breathe = LITE ? null : gsap.to(q(el, '.bg-photo img'), { scale: 1.04, duration: 9, ease: 'sine.inOut', repeat: -1, yoyo: true, delay: 3.2 });
     const reset = { revert: () => el.classList.remove('is-morphed') };
-    return [tl, breathe, reset];
+    return [tl, breathe, reset].filter(Boolean);
   };
 
   intros.prop1 = (el) => {
@@ -712,11 +715,13 @@
 
   intros.value = (el) => {
     const tl = gsap.timeline();
-    tl.fromTo(q(el, '.v-photo img'), { scale: 1.14 }, { scale: 1, duration: 3.2, ease: 'power2.out' }, 0)
+    if (!LITE) tl.fromTo(q(el, '.v-photo img'), { scale: 1.14 }, { scale: 1, duration: 3.2, ease: 'power2.out' }, 0);
+    tl
       .from(q(el, '.v-shade'), { opacity: 0, duration: 1.4, ease: 'power1.out' }, 0.3)
       .from(q(el, '.v-title'), { opacity: 0, y: 50, ...blur(10), duration: 1.2, ease: 'power3.out' }, 0.8)
       .from(q(el, '.v-body'), { opacity: 0, y: 30, duration: 1.0, ease: 'power3.out' }, 1.5)
       .from(q(el, '.v-home'), { opacity: 0, y: -20, duration: 0.7, ease: 'power2.out' }, 2.0);
+    if (LITE) return [tl]; // 스탠바이미: 화면 가득한 사진의 끝없는 확대·이동 생략
     const drift = gsap.to(q(el, '.v-photo img'), { scale: 1.04, xPercent: -1, duration: 9, ease: 'sine.inOut', repeat: -1, yoyo: true, delay: 3.2 });
     return [tl, drift];
   };
