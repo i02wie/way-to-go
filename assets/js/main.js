@@ -109,15 +109,16 @@
   /* ---------- 이동 ---------- */
   function go(target) {
     if (target < 0 || target >= order.length || target === pos) return;
-    if (busy) { queued = target; return; } // 넘기는 중에 또 밀거나 탭을 누르면 끝나자마자 그곳으로 이어서 이동
+    if (busy) return; // 넘기는 중 입력은 버림 (모아 뒀다 나중에 넘어가면 리모컨·터치가 늦게 먹는 것처럼 보임)
     const from = order[pos];
     const to = order[target];
     busy = true;
+    panels[to.sec].classList.add('is-vis'); // 스탠바이미: 보이는 칸만 그림 (아래 CSS의 content-visibility)
     leave(slideEl(from.sec, from.sub));
 
     const dur = reduceMotion ? 0 : (LITE ? 0.25 : 1.0);
     const EASE = LITE ? 'power3.out' : 'power3.inOut'; // 스탠바이미: 손 떼자마자 바로 움직이기 시작하게
-    const tl = gsap.timeline({ onComplete: () => { busy = false; const qt = queued; queued = -1; if (qt >= 0) go(qt); } });
+    const tl = gsap.timeline({ onComplete: () => { busy = false; panels.forEach((p, i) => p.classList.toggle('is-vis', i === current.sec)); prebuildSoon(); const qt = queued; queued = -1; if (qt >= 0) go(qt); } });
 
     if (from.sec !== to.sec) {
       const track = panels[to.sec].querySelector('.track');
@@ -285,7 +286,7 @@
       tl.from(q(el, '.bubble'), { opacity: 0, scale: 0.7, transformOrigin: '0% 100%', duration: 0.7, ease: 'back.out(1.8)', stagger: 0.35 }, 0.4)
         .from(q(el, '.bubble .hl'), { scaleX: 0, duration: 0.7, ease: 'power2.inOut', stagger: 0.35 }, 0.9)
         .from(q(el, '.bubble p b'), { backgroundSize: '0% 100%', duration: 0.7, ease: 'power2.inOut', stagger: 0.35 }, 0.9);
-      if (!marquee && !reduceMotion) {
+      if (!marquee && !reduceMotion && !(LITE && !MOBILE)) { // 스탠바이미 가로: CSS 애니메이션으로 (매 프레임 JS 없이)
         marquee = gsap.to(el.querySelector('.film-row'), { x: -2970, duration: 60, ease: 'none', repeat: -1 });
       }
       marquee && marquee.play();
@@ -308,9 +309,9 @@
         gsap.to(q(el, '.ring-2'), { rotation: -360, duration: 160, ease: 'none', repeat: -1 }),
         gsap.to(q(el, '.ring-3'), { rotation: 360, duration: 120, ease: 'none', repeat: -1 }),
       ]),
-      gsap.to(q(el, '.ai-char'), { y: -12, duration: 2.4, ease: 'sine.inOut', repeat: -1, yoyo: true, delay: 1.5 }),
+      LITE && !MOBILE ? null : gsap.to(q(el, '.ai-char'), { y: -12, duration: 2.4, ease: 'sine.inOut', repeat: -1, yoyo: true, delay: 1.5 }), // 스탠바이미 가로는 CSS로
     ];
-    return [tl, ...loops];
+    return [tl, ...loops].filter(Boolean);
   };
 
   intros.bg3 = (el) => {
@@ -753,22 +754,54 @@
   function enter(el) {
     const name = el && el.dataset.slide;
     if (!name || !intros[name]) return;
-    const anims = intros[name](el);
+    // 1초 안에 다시 들어온 장면: 예약된 되돌리기를 지금 먼저 끝내야 새 애니메이션이 꼬이지 않음 (글·칩이 안 보이던 문제)
+    if (reverting.has(el)) reverting.get(el).undo();
+    el.classList.add('is-live'); // 지금 보이는 장면 (CSS 반복 애니메이션은 이 장면에서만 돎)
+    // 스탠바이미: 옆 장면은 미리 준비해 둔 것을 씀 (넘기는 순간에 애니메이션을 새로 만드느라 멈칫하지 않게)
+    let anims = PRE ? pre.get(el) : null;
+    if (anims) pre.delete(el);
+    else anims = LITE && !reduceMotion ? build(el) : intros[name](el);
     running.set(el, anims);
     // 가벼운 모드: 페이지가 다 넘어간 뒤에 등장 애니메이션 시작 (넘기는 동안 동시에 돌면 버벅임)
     if (LITE && !reduceMotion) {
-      anims.forEach((a) => a && a.pause && a.pause());
-      // 등장 애니메이션은 1.6배 빠르게, 넘김이 거의 끝날 때(0.45초) 시작
-      if (anims[0] && anims[0].timeScale) anims[0].timeScale(1.6);
       gsap.delayedCall(0.2, () => { if (running.get(el) === anims) anims.forEach((a) => a && a.resume && a.resume()); });
     }
+  }
+  // 등장 애니메이션을 멈춘 채로 만들어 둠 (1.6배 빠르게)
+  function build(el) {
+    const anims = intros[el.dataset.slide](el);
+    anims.forEach((a) => a && a.pause && a.pause());
+    if (anims[0] && anims[0].timeScale) anims[0].timeScale(1.6);
+    return anims;
+  }
+  const PRE = LITE && !MOBILE && !reduceMotion;
+  const pre = new Map(), reverting = new Map(); // reverting: 떠난 장면의 '처음 상태로 되돌리기' 예약
+  const NO_PRE = { scen: 1, bg1: 1 }; // 만들자마자 스스로 움직이는 장면은 미리 만들지 않음
+  let preCall = null;
+  function prebuildSoon() {
+    if (!PRE) return;
+    if (preCall) preCall.kill();
+    preCall = gsap.delayedCall(1.2, () => { // 넘김과 이전 장면 정리가 끝난 뒤, 손이 쉬는 동안
+      preCall = null;
+      if (busy) return;
+      const want = new Set([pos - 1, pos + 1].filter((i) => i >= 0 && i < order.length).map((i) => slideEl(order[i].sec, order[i].sub)));
+      pre.forEach((anims, el) => { if (!want.has(el)) { pre.delete(el); anims.forEach((a) => a && (a.revert ? a.revert() : a.kill())); } });
+      want.forEach((el) => {
+        const name = el && el.dataset.slide;
+        if (!name || !intros[name] || NO_PRE[name] || pre.has(el) || running.has(el) || reverting.has(el)) return;
+        try { pre.set(el, build(el)); } catch (e) { /* 미리 못 만들면 넘길 때 만듦 */ }
+      });
+    });
   }
   function leave(el) {
     const anims = running.get(el);
     if (!anims) return;
     running.delete(el);
+    gsap.delayedCall(reduceMotion ? 0 : 1.0, () => { if (!running.has(el)) el.classList.remove('is-live'); });
     // 화면에서 사라진 뒤 초기화해서, 다시 들어오면 처음부터 재생
-    gsap.delayedCall(reduceMotion ? 0 : 1.0, () => anims.forEach((a) => a.revert ? a.revert() : a.kill()));
+    const undo = () => { if (reverting.get(el) !== job) return; reverting.delete(el); job.call.kill(); anims.forEach((a) => a.revert ? a.revert() : a.kill()); };
+    const job = { undo, call: gsap.delayedCall(reduceMotion ? 0 : 1.0, () => undo()) };
+    reverting.set(el, job);
     if (el.dataset.slide === 'bg1' && marquee) gsap.delayedCall(1.0, () => marquee.pause());
   }
 
@@ -1015,7 +1048,7 @@
     }
     pos = startPos;
     current = order[pos];
-    panels.forEach((p, i) => p.classList.toggle('is-open', i === current.sec));
+    panels.forEach((p, i) => { p.classList.toggle('is-open', i === current.sec); p.classList.toggle('is-vis', i === current.sec); });
     gsap.set(panels, { width: (i) => (i === current.sec ? CONTENT_W : 0) });
     gsap.set(panels[current.sec].querySelector('.track'), { x: -current.sub * CONTENT_W });
     setTabs(current.sec);
@@ -1023,6 +1056,7 @@
     setGuide(pos, current.sec, false);
     const first = slideEl(current.sec, current.sub);
     enter(first);
+    prebuildSoon();
     // 스탠바이미 앱: 켜자마자 첫 화면이 완성된 모습으로 바로 보이게 (등장 애니메이션 생략)
     if (LITE) { const a = running.get(first); if (a && a[0] && a[0].progress) a[0].progress(1); }
   }
