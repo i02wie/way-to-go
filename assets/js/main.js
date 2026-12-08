@@ -769,16 +769,34 @@
       gsap.delayedCall(0.2, () => { if (running.get(el) === anims) anims.forEach((a) => a && a.resume && a.resume()); });
     }
   }
+  // 스탠바이미: 등장 애니메이션은 확대·회전 없이 위치·투명도로만 (TV가 글자·그림을 매 프레임 다시 그리지 않게)
+  // 등장(from/fromTo)에만 적용. 반복 효과·바뀌는 동작(to)은 그대로라 디자인은 유지됨
+  let INTRO = false;
+  if (LITE && !MOBILE) {
+    const T = gsap.core.Timeline.prototype;
+    const strip = (tl, v) => {
+      if (!INTRO || !v || typeof v !== 'object' || tl.repeat()) return v; // 반복 효과(To be 가루 등)는 그대로
+      const o = { ...v };
+      delete o.scale; delete o.rotation; delete o.rotate; delete o.filter;
+      if (typeof o.ease === 'string' && o.ease.startsWith('back')) o.ease = 'power3.out'; // 튕김도 부드럽게
+      return o;
+    };
+    const f = T.from, ft = T.fromTo;
+    T.from = function (t, v, p) { return f.call(this, t, strip(this, v), p); };
+    T.fromTo = function (t, a, b, p) { return ft.call(this, t, strip(this, a), strip(this, b), p); };
+  }
   // 등장 애니메이션을 멈춘 채로 만들어 둠 (1.6배 빠르게)
   function build(el) {
-    const anims = intros[el.dataset.slide](el);
+    INTRO = true;
+    let anims;
+    try { anims = intros[el.dataset.slide](el); } finally { INTRO = false; }
     anims.forEach((a) => a && a.pause && a.pause());
     if (anims[0] && anims[0].timeScale) anims[0].timeScale(1.6);
     return anims;
   }
   const PRE = LITE && !MOBILE && !reduceMotion;
   const pre = new Map(), reverting = new Map(); // reverting: 떠난 장면의 '처음 상태로 되돌리기' 예약
-  const NO_PRE = { scen: 1, bg1: 1 }; // 만들자마자 스스로 움직이는 장면은 미리 만들지 않음
+  const NO_PRE = { scen: 1 }; // 만들자마자 스스로 움직이는 장면은 미리 만들지 않음
   let preCall = null;
   function prebuildSoon() {
     if (!PRE) return;
