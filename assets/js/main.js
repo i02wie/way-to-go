@@ -824,9 +824,9 @@
     setGuide(pos, current.sec, false);
     enter(slideEl(current.sec, current.sub));
   }
-  /* ---------- 1분 동안 아무 조작이 없으면 한글 표지(첫 화면)로 돌아감 (가로·세로 모두) ---------- */
+  /* ---------- 30초 동안 아무 조작이 없으면 한글 표지(첫 화면)로 돌아감 (가로·세로 모두) ---------- */
   // 영상·자동 넘김 같은 자동 애니메이션은 조작으로 치지 않음. 클릭·키·휠·터치·마우스 움직임·스크롤만 셈.
-  const IDLE_MS = 60 * 1000;
+  const IDLE_MS = 30 * 1000;
   let idleTimer = 0;
   function resetIdle() {
     clearTimeout(idleTimer);
